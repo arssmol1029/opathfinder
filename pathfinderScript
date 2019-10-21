@@ -1,0 +1,236 @@
+# -3 petit -3a plus gros -3a --maf-cp très gros 
+
+time ./pathfinder -3a ~/arm8benchs/arm8-hf/malardalen_armv5/adpcm/adpcm.elf -f ~/arm8benchs/arm8-hf/malardalen_armv5/adpcm/adpcm.ffx  -o true
+
+time ./pathfinder -3  ~/arm8benchs/arm8-hf/malardalen_armv5/cnt/cnt.elf  -f ~/arm8benchs/arm8-hf/malardalen_armv5/cnt/cnt.ff -f ~/arm8benchs/arm8-hf/malardalen_armv5/cnt/cnt.ffx  -o true
+ 
+time ./pathfinder -3 ~/arm8benchs/arm8-hf/malardalen_armv5/compress/compress.elf -f ~/arm8benchs/arm8-hf/malardalen_armv5/compress/compress.ffx  -o true
+
+time ./pathfinder -3  ~/arm8benchs/arm8-hf/malardalen_armv5/cover/cover.elf -f ~/arm8benchs/arm8-hf/malardalen_armv5/cover/cover.ffx -o true
+
+time ./pathfinder -3 ~/arm8benchs/arm8-hf/malardalen_armv5/edn/edn.elf -f ~/arm8benchs/arm8-hf/malardalen_armv5/edn/edn.ffx  -o true
+
+time ./pathfinder -3 ~/arm8benchs/arm8-hf/malardalen_armv5/expint/expint.elf -f ~/arm8benchs/arm8-hf/malardalen_armv5/expint/expint.ffx  -o true
+  
+time ./pathfinder -3a  ~/arm8benchs/arm8-hf/malardalen_armv5/fft1/fft1.elf -f ~/arm8benchs/arm8-hf/malardalen_armv5/fft1/fft1.ff -f ~/arm8benchs/arm8-hf/malardalen_armv5/fft1/fft1.ffx -o true   --maf --cp
+ 
+time ./pathfinder -3a  ~/arm8benchs/arm8-hf/malardalen_armv5/minver/minver.elf -f ~/arm8benchs/arm8-hf/malardalen_armv5/minver/minver.ffx -f ~/arm8benchs/arm8-hf/malardalen_armv5/minver/minver.ff  -o true
+ 
+time ./pathfinder -3a  ~/arm8benchs/arm8-hf/malardalen_armv5/ludcmp/ludcmp.elf -f ~/arm8benchs/arm8-hf/malardalen_armv5/ludcmp/ludcmp.ffx -f ~/arm8benchs/arm8-hf/malardalen_armv5/ludcmp/ludcmp.ff  -o true
+ 
+time ./pathfinder -3a  ~/arm8benchs/arm8-hf/malardalen_armv5/ndes/ndes.elf -f ~/arm8benchs/arm8-hf/malardalen_armv5/ndes/ndes.ffx  -o true
+ 
+
+time ./pathfinder -3a  ~/arm8benchs/arm8-hf/malardalen_armv5/nsichneu/nsichneu.elf -f ~/arm8benchs/arm8-hf/malardalen_armv5/nsichneu/nsichneu.ffx -f ~/arm8benchs/arm8-hf/malardalen_armv5/nsichneu/nsichneu.ff -o true 
+
+ 
+time ./pathfinder -3a  ~/arm8benchs/arm8-hf/malardalen_armv5/qsort-exam/qsort-exam.elf -f ~/arm8benchs/arm8-hf/malardalen_armv5/qsort-exam/qsort-exam.ffx  -f ~/arm8benchs/arm8-hf/malardalen_armv5/qsort-exam/qsort-exam.ff -o true  
+
+ #--maf
+ 
+time ./pathfinder  -3a  ~/arm8benchs/arm8-hf/malardalen_armv5/qurt/qurt.elf -f ~/arm8benchs/arm8-hf/malardalen_armv5/qurt/qurt.ffx -f ~/arm8benchs/arm8-hf/malardalen_armv5/qurt/qurt.ff -o true 
+time ./pathfinder  -3a  --maf ~/arm8benchs/arm8-hf/malardalen_armv5/qurt/qurt.elf -f ~/arm8benchs/arm8-hf/malardalen_armv5/qurt/qurt.ffx -f ~/arm8benchs/arm8-hf/malardalen_armv5/qurt/qurt.ff -o true 
+
+ 
+time ./pathfinder  -3a  --maf ~/arm8benchs/arm8-hf/malardalen_armv5/sqrt/sqrt.elf -f ~/arm8benchs/arm8-hf/malardalen_armv5/sqrt/sqrt.ffx -f ~/arm8benchs/arm8-hf/malardalen_armv5/sqrt/sqrt.ff -o true 
+#sans maf ???
+ 
+time ./pathfinder -3a  ~/arm8benchs/arm8-hf/malardalen_armv5/statemate/statemate.elf -f ~/arm8benchs/arm8-hf/malardalen_armv5/statemate/statemate.ffx -o true
+
+ 
+time ./pathfinder -3a  ~/arm8benchs/arm8-hf/malardalen_armv5/ud/ud.elf -f ~/arm8benchs/arm8-hf/malardalen_armv5/ud/ud.ffx -o true
+
+time ./pathfinder -3a  ~/arm8benchs/arm8-hf/malardalen_armv5/select/select.elf -f ~/arm8benchs/arm8-hf/malardalen_armv5/select/select.ffx -o true
+
+time ./pathfinder -3a  ~/arm8benchs/arm8-hf/malardalen_armv5/select/select.elf -f ~/arm8benchs/arm8-hf/malardalen_armv5/select/select.ffx -o true --maf --cp
+
+ 
+time ./pathfinder -3a  ~/arm8benchs/arm8-hf/malardalen_armv5/lms/lms.elf -f ~/arm8benchs/arm8-hf/malardalen_armv5/lms/lms.ffx  -f ~/arm8benchs/arm8-hf/malardalen_armv5/lms/lms.ff -o true   --maf --cp
+ 
+time ./pathfinder -3a  ~/arm8benchs/arm8-hf/malardalen_armv5/prime/prime.elf -f ~/arm8benchs/arm8-hf/malardalen_armv5/prime/prime.ffx  -f ~/arm8benchs/arm8-hf/malardalen_armv5/prime/prime.ff -o true 
+
+
+ 
+
+ 
+time ./pathfinder -3a  ~/arm8benchs/arm8-hf/malardalen_armv5/fdct/fdct.elf -f ~/arm8benchs/arm8-hf/malardalen_armv5/fdct/fdct.ffx -o true  
+time ./pathfinder -3a  ~/arm8benchs/arm8-hf/malardalen_armv5/fibcall/fibcall.elf -f ~/arm8benchs/arm8-hf/malardalen_armv5/fibcall/fibcall.ffx -o true 
+time ./pathfinder -3a  ~/arm8benchs/arm8-hf/malardalen_armv5/janne_complex/janne_complex.elf -f ~/arm8benchs/arm8-hf/malardalen_armv5/janne_complex/janne_complex.ffx -o true  
+time ./pathfinder -3a  ~/arm8benchs/arm8-hf/malardalen_armv5/jfdctint/jfdctint.elf -f ~/arm8benchs/arm8-hf/malardalen_armv5/jfdctint/jfdctint.ffx  -o true
+time ./pathfinder -3a  ~/arm8benchs/arm8-hf/malardalen_armv5/fir/fir.elf -f ~/arm8benchs/arm8-hf/malardalen_armv5/fir/fir.ffx -o true
+
+time ./pathfinder -3a  ~/arm8benchs/arm8-hf/malardalen_armv5/lcdnum/lcdnum.elf -f ~/arm8benchs/arm8-hf/malardalen_armv5/lcdnum/lcdnum.ffx -f ~/arm8benchs/arm8-hf/malardalen_armv5/lcdnum/lcdnum.ff -o true   
+
+   
+./pathfinder ~/arm8benchs/debie1.elf -f ~/arm8benchs/debie1.ff -f ~/arm8benchs/TM_InterruptService_ips.ffx -f ~/arm8benchs/  -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true
+#CalculateChecksum
+./pathfinder ~/arm8benchs/debie1.elf -f ~/arm8benchs/debie1.ff -f ~/arm8benchs/CalculateChecksum.ffx -f ~/arm8benchs/HandleHealthMonitoring.ff  -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true HandleHealthMonitoring
+#Read_AD_Channel
+./pathfinder ~/arm8benchs/debie1.elf -f ~/arm8benchs/debie1.ff -f ~/arm8benchs/Read_AD_Channel.ffx -f ~/arm8benchs/HandleHealthMonitoring.ff  -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true HandleHealthMonitoring
+#Convert_AD
+./pathfinder ~/arm8benchs/debie1.elf -f ~/arm8benchs/debie1.ff -f ~/arm8benchs/Convert_AD.ffx -f ~/arm8benchs/HandleHealthMonitoring.ff  -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true HandleHealthMonitoring
+#HighVoltageCurrent
+./pathfinder ~/arm8benchs/debie1.elf -f ~/arm8benchs/debie1.ff -f ~/arm8benchs/HighVoltageCurrent.ffx -f ~/arm8benchs/HandleHealthMonitoring.ff  -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true HandleHealthMonitoring
+
+#MeasureVoltage
+./pathfinder ~/arm8benchs/debie1.elf -f ~/arm8benchs/debie1.ff -f ~/arm8benchs/MeasureVoltage.ffx -f ~/arm8benchs/HandleHealthMonitoring.ff  -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true HandleHealthMonitoring
+#Monitor_SU_Voltage
+./pathfinder ~/arm8benchs/debie1.elf -f ~/arm8benchs/debie1.ff -f ~/arm8benchs/Monitor_SU_Voltage.ffx -f ~/arm8benchs/HandleHealthMonitoring.ff  -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true HandleHealthMonitoring
+#Disable_Hit_Trigger
+./pathfinder ~/arm8benchs/debie1.elf -f ~/arm8benchs/debie1.ff -f ~/arm8benchs/Disable_Hit_Trigger.ffx -f ~/arm8benchs/HandleHealthMonitoring.ff  -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true HandleHealthMonitoring
+
+#Enable_Hit_Trigger
+./pathfinder ~/arm8benchs/debie1.elf -f ~/arm8benchs/debie1.ff -f ~/arm8benchs/Enable_Hit_Trigger.ffx -f ~/arm8benchs/HandleHealthMonitoring.ff  -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true HandleHealthMonitoring
+#ExecuteChannelTest
+./pathfinder ~/arm8benchs/debie1.elf -f ~/arm8benchs/debie1.ff -f ~/arm8benchs/ExecuteChannelTest.ffx -f ~/arm8benchs/HandleHealthMonitoring.ff  -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true HandleHealthMonitoring
+
+#RestoreSettings
+./pathfinder ~/arm8benchs/debie1.elf -f ~/arm8benchs/debie1.ff -f ~/arm8benchs/RestoreSettings.ffx -f ~/arm8benchs/HandleHealthMonitoring.ff  -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true HandleHealthMonitoring
+
+#Monitor
+./pathfinder ~/arm8benchs/debie1.elf -f ~/arm8benchs/debie1.ff -f ~/arm8benchs/Monitor.ffx -f ~/arm8benchs/HandleHealthMonitoring.ff  -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true HandleHealthMonitoring
+
+#papa
+#fbw
+#avec
+
+# check_failsafe_task
+./pathfinder ~/arm8benchs/papa/fbw.elf -f ~/arm8benchs/papa/fbw.ff     -f ~/arm8benchs/papa/check_failsafe_task_ips.ffx  -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true  check_failsafe_task 
+#  check_mega128_values_task
+./pathfinder ~/arm8benchs/papa/fbw.elf -f ~/arm8benchs/papa/fbw.ff     -f ~/arm8benchs/papa/check_mega128_values_task_ips.ffx  -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true   check_mega128_values_task 
+#    send_data_to_autopilot_task
+./pathfinder ~/arm8benchs/papa/fbw.elf -f ~/arm8benchs/papa/fbw.ff     -f ~/arm8benchs/papa/send_data_to_autopilot_task_ips.ffx  -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true     send_data_to_autopilot_task 
+#    servo_transmit
+./pathfinder ~/arm8benchs/papa/fbw.elf -f ~/arm8benchs/papa/fbw.ff     -f ~/arm8benchs/papa/servo_transmit_ips.ffx  -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true     servo_transmit 
+#     test_ppm_task
+./pathfinder ~/arm8benchs/papa/fbw.elf -f ~/arm8benchs/papa/fbw.ff     -f ~/arm8benchs/papa/test_ppm_task_ips.ffx  -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true      test_ppm_task 
+#     __vector_5
+./pathfinder ~/arm8benchs/papa/fbw.elf -f ~/arm8benchs/papa/fbw.ff     -f ~/arm8benchs/papa/__vector_5_ips.ffx  -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true      __vector_5 
+#     __vector_6
+./pathfinder ~/arm8benchs/papa/fbw.elf -f ~/arm8benchs/papa/fbw.ff     -f ~/arm8benchs/papa/__vector_6_ips.ffx  -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true      __vector_6 
+
+#     __vector_10
+./pathfinder ~/arm8benchs/papa/fbw.elf -f ~/arm8benchs/papa/fbw.ff     -f ~/arm8benchs/papa/__vector_10_ips.ffx  -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true      __vector_10 
+
+
+
+#sans
+# check_failsafe_task
+./pathfinder ~/arm8benchs/papa/fbw.elf -f ~/arm8benchs/papa/fbw.ff    -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true  check_failsafe_task 
+#  check_mega128_values_task
+./pathfinder ~/arm8benchs/papa/fbw.elf -f ~/arm8benchs/papa/fbw.ff     -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true   check_mega128_values_task 
+#    send_data_to_autopilot_task
+./pathfinder ~/arm8benchs/papa/fbw.elf -f ~/arm8benchs/papa/fbw.ff      -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true     send_data_to_autopilot_task 
+#    servo_transmit
+./pathfinder ~/arm8benchs/papa/fbw.elf -f ~/arm8benchs/papa/fbw.ff     -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true     servo_transmit 
+#     test_ppm_task
+./pathfinder ~/arm8benchs/papa/fbw.elf -f ~/arm8benchs/papa/fbw.ff     -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true      test_ppm_task 
+#     __vector_5
+./pathfinder ~/arm8benchs/papa/fbw.elf -f ~/arm8benchs/papa/fbw.ff     -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true      __vector_5 
+#     __vector_6
+./pathfinder ~/arm8benchs/papa/fbw.elf -f ~/arm8benchs/papa/fbw.ff     -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true      __vector_6 
+
+#     __vector_10
+./pathfinder ~/arm8benchs/papa/fbw.elf -f ~/arm8benchs/papa/fbw.ff       -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true      __vector_10 
+
+  
+
+#autopilot
+
+-
+
+#avec
+# altitude_control_task
+./pathfinder ~/arm8benchs/papa/autopilot.elf -f ~/arm8benchs/papa/autopilot.ff     -f ~/arm8benchs/papa/altitude_control_task_ips.ffx  -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true  altitude_control_task 
+
+
+# climb_control_task
+./pathfinder ~/arm8benchs/papa/autopilot.elf -f ~/arm8benchs/papa/autopilot.ff     -f ~/arm8benchs/papa/climb_control_task_ips.ffx  -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true  climb_control_task 
+
+#  link_fbw_send
+./pathfinder ~/arm8benchs/papa/autopilot.elf -f ~/arm8benchs/papa/autopilot.ff     -f ~/arm8benchs/papa/link_fbw_send_ips.ffx  -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true   link_fbw_send 
+
+# navigation_task
+./pathfinder ~/arm8benchs/papa/autopilot.elf -f ~/arm8benchs/papa/autopilot.ff     -f ~/arm8benchs/papa/navigation_task_ips_25.ffx  -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true  navigation_task 
+
+#  radio_control_task
+./pathfinder ~/arm8benchs/papa/autopilot.elf -f ~/arm8benchs/papa/autopilot.ff     -f ~/arm8benchs/papa/radio_control_task_ips.ffx  -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true   radio_control_task 
+
+# receive_gps_data_task
+./pathfinder ~/arm8benchs/papa/autopilot.elf -f ~/arm8benchs/papa/autopilot.ff     -f ~/arm8benchs/papa/receive_gps_data_task_ips_75.ffx  -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true  receive_gps_data_task 
+
+# reporting_task
+./pathfinder ~/arm8benchs/papa/autopilot.elf -f ~/arm8benchs/papa/autopilot.ff     -f ~/arm8benchs/papa/reporting_task_ips.ffx  -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true   reporting_task
+
+#  stabilisation_task
+./pathfinder ~/arm8benchs/papa/autopilot.elf -f ~/arm8benchs/papa/autopilot.ff     -f ~/arm8benchs/papa/stabilisation_task_ips.ffx  -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true    stabilisation_task
+
+# __vector_5
+./pathfinder ~/arm8benchs/papa/autopilot.elf -f ~/arm8benchs/papa/autopilot.ff     -f ~/arm8benchs/papa/__vector_5_ips.ffx  -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true  __vector_5 
+
+# __vector_12
+./pathfinder ~/arm8benchs/papa/autopilot.elf -f ~/arm8benchs/papa/autopilot.ff     -f ~/arm8benchs/papa/__vector_12_ips.ffx  -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true  __vector_12 
+
+# __vector_17
+./pathfinder ~/arm8benchs/papa/autopilot.elf -f ~/arm8benchs/papa/autopilot.ff     -f ~/arm8benchs/papa/__vector_17_ips.ffx  -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true  __vector_17 
+
+# __vector_30
+./pathfinder ~/arm8benchs/papa/autopilot.elf -f ~/arm8benchs/papa/autopilot.ff     -f ~/arm8benchs/papa/__vector_30_ips.ffx  -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true  __vector_30 
+
+
+
+
+
+
+
+#sans
+ 
+# altitude_control_task
+./pathfinder ~/arm8benchs/papa/autopilot.elf -f ~/arm8benchs/papa/autopilot.ff    -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true  altitude_control_task 
+
+
+# climb_control_task
+./pathfinder ~/arm8benchs/papa/autopilot.elf -f ~/arm8benchs/papa/autopilot.ff   -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true  climb_control_task 
+
+#  link_fbw_send
+./pathfinder ~/arm8benchs/papa/autopilot.elf -f ~/arm8benchs/papa/autopilot.ff   -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true   link_fbw_send 
+
+# navigation_task
+./pathfinder ~/arm8benchs/papa/autopilot.elf -f ~/arm8benchs/papa/autopilot.ff     -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true  navigation_task 
+
+#  radio_control_task
+./pathfinder ~/arm8benchs/papa/autopilot.elf -f ~/arm8benchs/papa/autopilot.ff   -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true   radio_control_task 
+
+# receive_gps_data_task
+./pathfinder ~/arm8benchs/papa/autopilot.elf -f ~/arm8benchs/papa/autopilot.ff    -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true  receive_gps_data_task 
+
+# reporting_task
+./pathfinder ~/arm8benchs/papa/autopilot.elf -f ~/arm8benchs/papa/autopilot.ff    -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true   reporting_task
+
+#  stabilisation_task
+./pathfinder ~/arm8benchs/papa/autopilot.elf -f ~/arm8benchs/papa/autopilot.ff    -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true    stabilisation_task
+
+# __vector_5
+./pathfinder ~/arm8benchs/papa/autopilot.elf -f ~/arm8benchs/papa/autopilot.ff    -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true  __vector_5 
+
+# __vector_12
+./pathfinder ~/arm8benchs/papa/autopilot.elf -f ~/arm8benchs/papa/autopilot.ff     -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true  __vector_12 
+
+# __vector_17
+./pathfinder ~/arm8benchs/papa/autopilot.elf -f ~/arm8benchs/papa/autopilot.ff    -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true  __vector_17 
+
+# __vector_30
+./pathfinder ~/arm8benchs/papa/autopilot.elf -f ~/arm8benchs/papa/autopilot.ff    -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true  __vector_30 
+
+
+
+
+#fin papa
+
+
+#
+./pathfinder ~/arm8benchs/papa/fbw.elf -f ~/arm8benchs/papa/fbw.ff   -f ~/arm8benchs/HandleHealthMonitoring.ff  -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true HandleHealthMonitoring
+./pathfinder ~/arm8benchs/papa/fbw.elf -f ~/arm8benchs/papa/fbw.ff  -f ~/arm8benchs/HandleHitTrigger1.ffx  -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true HandleHitTrigger
+./pathfinder ~/arm8benchs/papa/fbw.elf -f ~/arm8benchs/papa/fbw.ff   -f ~/arm8benchs/HandleTelecommand.ff  -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true HandleTelecommand
+./pathfinder ~/arm8benchs/papa/fbw.elf -f ~/arm8benchs/papa/fbw.ff    -s trivial -p virtual=true  -i  --add-prop otawa::ipet::EXPLICIT=true TC_InterruptService
+

@@ -1,0 +1,16 @@
+compiler.driver = 'gcc'
+compiler.c_compiler = false
+compiler.cxx_compiler = false
+otawa.value = true
+cvc4.value = true
+cvc4.include_path = false
+z3.value = true
+z3.include_path = false
+solver.value = 'cvc4'
+O.value = '0'
+Wall.value = true
+debug.value = true
+utf8.value = true
+slice.value = false
+warnings.value = false
+v1.value = false

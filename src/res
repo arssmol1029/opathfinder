@@ -1,0 +1,2 @@
+	bool allEdgesHaveTrace(const elm::Vector<Edge*>& edges) const;
+	bool allEdgesHaveTrace(const Block::EdgeIter& biter) const;
