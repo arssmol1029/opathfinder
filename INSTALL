@@ -6,11 +6,11 @@
     Get it at http://otawa.fr/
  * an SMT solver
 
-configure cvc4 	
+configure cvc4
 Configurer cvc4 avec
 bash configure –enable-proof
 
-testé avec 
+testé avec
 This is CVC4 version 1.5-prerelease [git master 973cbd67]
 compiled with GCC version 5.4.0 20160609
 on Sep  4 2018 09:50:18
@@ -20,7 +20,14 @@ on Sep  4 2018 09:50:18
 	    ./get_cvc4
     You may want to try a local install with
         ./get_cvc4_local/all.sh
-	
+	dans CVC4 ajouter
+        grep -n boost_ma configure
+
+        25729:    boost_major_version="154"
+        25730:    case $boost_major_version in #(
+        25732:        as_fn_error $? "invalid value: boost_major_version=$boost_major_version" "$LINENO" 5
+        25937:          if test $boost_major_version -ge 136; then
+        25992:if test $boost_major_version -ge 149; then
 
 
 
@@ -35,4 +42,3 @@ Alternatively, you can use
     ./make_cvc4
 or
     ./make_z3
-
