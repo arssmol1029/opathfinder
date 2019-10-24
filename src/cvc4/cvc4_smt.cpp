@@ -22,8 +22,8 @@
 /**
  * Implementing CVC4 as the SMT solver
  */
-#include <cvc4/expr/command.h> // getUnsatCoreCommand
-#include <cvc4/util/unsat_core.h>
+//#include <cvc4/expr/command.h> // getUnsatCoreCommand
+//#include <cvc4/util/unsat_core.h>
 #include <elm/util/BitVector.h>
 #include "../struct/operand.h"
 #include "../debug.h"

@@ -6,28 +6,24 @@
     Get it at http://otawa.fr/
  * an SMT solver
 
-configure cvc4
-Configurer cvc4 avec
-bash configure –enable-proof
+   * sudo apt-get install g++ git autoconf automake libtool libgmp-dev libantlr3c-dev libboost-thread-dev
 
-testé avec
-This is CVC4 version 1.5-prerelease [git master 973cbd67]
-compiled with GCC version 5.4.0 20160609
-on Sep  4 2018 09:50:18
+  * install CVC4
+  
+tested with
+cvc4 --version
+This is CVC4 version 1.8-prerelease [git master 0d4d9bf3]
+compiled with GCC version 7.4.0
+on Oct 23 2019 14:00:54
+
+git clone https://github.com/CVC4/CVC4
+cd CVC4
 
 
-    You can get CVC4 with an automated script (admin install):
-	    ./get_cvc4
-    You may want to try a local install with
-        ./get_cvc4_local/all.sh
-	dans CVC4 ajouter
-        grep -n boost_ma configure
 
-        25729:    boost_major_version="154"
-        25730:    case $boost_major_version in #(
-        25732:        as_fn_error $? "invalid value: boost_major_version=$boost_major_version" "$LINENO" 5
-        25937:          if test $boost_major_version -ge 136; then
-        25992:if test $boost_major_version -ge 149; then
+to install see CVC4/INSTALL.md
+
+ldconfig
 
 
 
