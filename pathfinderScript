@@ -1,4 +1,15 @@
-# -3 petit -3a plus gros -3a --maf-cp très gros 
+# -3 petit -3a plus gros -3a --maf --cp très gros 
+# on peut aussi jouer avec
+# dans src main.cpp 
+#int getMergeThresold() {
+#		if(opt_merge)
+#			return opt_merge.get();
+#		else if(opt_automerge)
+#			return 130; // JR 250 is good MDM too big
+#		else
+#			return 0;
+#	}
+
 
 time ./pathfinder -3a ~/arm8benchs/arm8-hf/malardalen_armv5/adpcm/adpcm.elf -f ~/arm8benchs/arm8-hf/malardalen_armv5/adpcm/adpcm.ffx  -o true
 

@@ -201,7 +201,9 @@ private:
 		if(opt_merge)
 			return opt_merge.get();
 		else if(opt_automerge)
-			return 250; // 250 is good 
+		     if (getAnalysisParameters() &Analysis::MERGE_AFTER_APPLY)
+				 return 250; // JR 250 is good MDM too big ok 200 for fft1 100 for sqrt qurt}
+			 else return 100;
 		else
 			return 0;
 	}

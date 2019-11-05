@@ -34,6 +34,7 @@ void Analysis::States::apply(const States& ss, VarMaker& vm, bool local_sp, bool
 {
 	int new_cap, m = this->count(), n = ss.count(), new_length = m * n;
 	ASSERTP(n > 0, "TODO: handle empty states in entry")
+	//cout<<"n"<<n<<"m"<<m<<endl;
 	if(dbg && ss.first().getDetailedPath().hasAnEdge())
 		DBGG("Applying " << Dim() << ss.first().getDetailedPath().lastEdge()->target()->cfg() << RCol()
 			<< "(" << n << ") to " << m << " states, giving " << new_length << ".")
@@ -71,6 +72,7 @@ void Analysis::States::appliedTo(const State& s, VarMaker& vm)
 		DBGW("applying bottom state (" << *this << ") to " << s)
 		return; // nothing to do
 	}
+	DBGW("Analysis::States::appliedTo applying  state (" << *this << ") to ..." )
 	this->removeTautologies();
 	for(States::Iter i(*this); i; i++)
 		(this->theStates)[i].clearPreds(); // TODO: hack, without this there are fake IPs

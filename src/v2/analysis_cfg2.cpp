@@ -209,10 +209,13 @@ void Analysis2::I(Block* b, LockPtr<States> s)
 
 		// working on the paths
 		s->onCall(b->toSynth());
+		//m = this->count(), n = ss.count(), new_length = m * n;
 		s->apply(**CFG_S(called_cfg), *vm, true);
 		s->onReturn(b->toSynth());
 		if((flags&MERGE) && (flags&MERGE_AFTER_APPLY) && s->count() > state_size_limit)
 			*s = *merge(s, b);
+			
+		//cout << "cfg2 state_size_limit "<<state_size_limit<<endl;
 	}
 	else if(b->isExit()) // main
 		CFG_S(b->cfg()) = s; // we will never free this, which shouldn't be a problem because it should only be freed at the end of analysis
