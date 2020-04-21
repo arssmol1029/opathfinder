@@ -36,9 +36,9 @@
 Option<Block*> getCaller(CFG* cfg) // { return citer ? elm::some(theOnly(cfg->callers())) : elm::none(); }
 {
 	CFG::CallerIter citer(cfg->callers());
-	if(citer)
+	if(citer())
 	{
-		Block* rtn = citer;
+		Block* rtn = *citer;
 		ASSERTP(!(++citer), cfg << " must have max. 1 caller (CFG not virtualized or recursive?)");
 		return elm::some(rtn);
 	}
@@ -51,9 +51,9 @@ Option<Block*> getCaller(CFG* cfg) // { return citer ? elm::some(theOnly(cfg->ca
 Block* getCaller(CFG* cfg, Block* def)
 {
 	CFG::CallerIter citer(cfg->callers());
-	if(citer)
+	if(citer())
 	{
-		Block* rtn = citer;
+		Block* rtn = *citer;
 		ASSERTP(!(++citer), cfg << " must have max. 1 caller (CFG not virtualized or recursive?)");
 		return rtn;
 	}

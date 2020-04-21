@@ -69,6 +69,6 @@ LabelledPredicate& LabelledPredicate::operator=(const LabelledPredicate& lp)
 }
 
 bool LabelledPredicate::operator==(const LabelledPredicate& lp) const
-{ cout<<"LabelledPredicate::operator=="<<endl;
+{ //cout<<"LabelledPredicate::operator=="<<lp<<endl;
 	return _pred == lp._pred && _labels == lp._labels; // strict equality: also testing labels
 }

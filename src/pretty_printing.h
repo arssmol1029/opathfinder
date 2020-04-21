@@ -24,19 +24,19 @@
 
 #include <otawa/cfg.h> // Block
 #include <elm/avl/Set.h>
-#include <elm/genstruct/SLList.h>
+#include <elm/data/List.h>
 #include <elm/io/Output.h>
 #include "debug.h"
 using elm::io::Output;
-using elm::genstruct::SLList;
+ 
 using elm::avl::Set;
-
+using namespace elm;
 
 // pretty printing
 void addIndents(Output& out, int n);
 template <class I> Output& printCollection(Output& out, I items, int size);
-template <class T> inline Output& operator<<(Output& out, const SLList<T>& l)
-	{ return printCollection(out, typename SLList<T>::Iterator(l), l.count()); }
+template <class T> inline Output& operator<<(Output& out, const List<T>& l)
+	{ return printCollection(out, typename List<T>::Iter(l), l.count()); }
 template <class T> inline Output& operator<<(Output& out, const elm::Vector<T>& v)
 	{ return printCollection(out, typename elm::Vector<T>::Iter(v), v.count()); }
 Output& otawa::operator<<(Output& out, otawa::Block* b);
@@ -64,7 +64,7 @@ template <class I> elm::io::Output& printCollection(elm::io::Output& out, I item
 	if(indented_output)
 		out << elm::io::endl;
 	bool first = true;
-	for(; items; items++)
+	for(; items(); items++)
 	{
 		if(first)
 		{

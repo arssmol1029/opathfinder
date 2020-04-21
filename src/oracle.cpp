@@ -47,11 +47,13 @@ LockPtr<Analysis::States> DefaultAnalysis::join(const Vector<Edge*>& ins) const
 
 	if((flags&MERGE) && v->count() > state_size_limit) // check for too large states
 		v = merge(v, ins[0]->target());
+
 	return v;
 }
 
 LockPtr<Analysis::States> DefaultAnalysis::merge(LockPtr<States> v, Block* b) const
 {
+	
 	purgeBottomStates(*v);
 	if(v->count() <= 1)
 	{
@@ -69,6 +71,7 @@ LockPtr<Analysis::States> DefaultAnalysis::merge(LockPtr<States> v, Block* b) co
 			cout << " " << v->count() << " states merged into 1." << endl;
 		return rtnv;
 	}
+
 }
 
 /**
@@ -81,9 +84,9 @@ bool DefaultAnalysis::inD_ip(const otawa::Edge* e) const
 	if(e->source()->isCall())
 		return true; // when we come back from a call, we want to apply because we need to check all applied paths are SAT
 	bool all_leave = true; // enable SMT when on sequential level
-	for(LoopHeaderIter lh(e->source()); lh; lh++)
+	for(LoopHeaderIter lh(e->source()); lh(); lh++)
 	{
-		if(loopStatus(lh) != LEAVE/* && loopStatus(lh) != ACCEL*/) // TODO, add ACCEL?
+		if(loopStatus(*lh) != LEAVE/* && loopStatus(lh) != ACCEL*/) // TODO, add ACCEL?
 		{
 			all_leave = false;
 			break;
@@ -96,6 +99,8 @@ bool DefaultAnalysis::inD_ip(const otawa::Edge* e) const
 Analysis::IPStats DefaultAnalysis::ipcheck(States& ss, Vector<DetailedPath>& infeasible_paths) const
 // void Analysis::stateListToInfeasiblePathList(SLList<Option<Path> >& sl_paths, const SLList<Analysis::State>& sl, Edge* e, bool is_conditional)
 {
+	
+ 
 	IPStats stats;
 	if(flags&DRY_RUN) // no SMT call
 		return stats;
@@ -145,7 +150,7 @@ Analysis::IPStats DefaultAnalysis::ipcheck(States& ss, Vector<DetailedPath>& inf
 		{
 			threads[i]->join();
 			DBGG("\t(joined #" << i+1 << ")")
-			for(SMTJob<chosen_smt_t>::Iterator ji(jobs[i]->getResults()); ji; ji++)
+			for(SMTJob<chosen_smt_t>::Iterator ji(jobs[i]->getResults()); ji(); ji++)
 			{
 				const State* s = (*ji).fst;
 				Option<Path*> infeasible_path = (*ji).snd;
@@ -165,7 +170,7 @@ Analysis::IPStats DefaultAnalysis::ipcheck(States& ss, Vector<DetailedPath>& inf
 	else
 	{	// without multithreading
 	 	DBGG("\t" << chosen_smt_t::name() << "(" << ss.count() << " states)")
-		for(States::Iter si(ss.states()); si; si++)
+		for(States::Iter si(ss.states()); si(); si++)
 		{	// SMT call
 			chosen_smt_t smt(flags);
 			const Option<Path*> infeasible_path = (version() == 1) ? smt.seekInfeasiblePaths(*si) : smt.seekInfeasiblePathsv2(*si);
@@ -173,18 +178,15 @@ Analysis::IPStats DefaultAnalysis::ipcheck(States& ss, Vector<DetailedPath>& inf
 			if(!infeasible_path)
 				new_sv.addLast(*si); // only add feasible states to new_sv
 				
-			//if(!infeasible_path)  
-			//	cout << "not infeasible " << *si<<endl;
-			/*else cout << "Infeasible " << *si << endl; */
+			 
 			// else if(! (*infeasible_path)->contains(si->lastEdge())) // make sure the last edge was relevant in this path
 			// 	cerr << "WARNING: !infeasible_path->contains(s.lastEdge())" << endl;
 			if(flags&SHOW_PROGRESS)
 				sprogress->onSolving(infeasible_path);
 		}
 	}
-
-	// cout << "["; for(Vector<Option<Path*> >::Iterator i(sv_paths); i; i++)
-	// 	if(*i) cout << pathToString(***i) << ", "; cout << "\n";
+ 	// cout << "["; for(Vector<Option<Path*> >::Iterator i(sv_paths); i; i++)
+	 //	if(*i) cout << pathToString(*i) << ", "; cout << "\n";
 	if(flags&SHOW_PROGRESS){
 		delete sprogress;
 		sprogress=NULL;
@@ -192,11 +194,12 @@ Analysis::IPStats DefaultAnalysis::ipcheck(States& ss, Vector<DetailedPath>& inf
 	// analyse the conflicts found
 	ASSERTP(ss.count() == sv_paths.count(), "different size of ss and sv_paths")
 	Vector<Option<Path*> >::Iter pi(sv_paths);
-	for(States::Iter si(ss.states()); si; si++, pi++) // iterate on paths and states simultaneously
-	{
+	 
+	for(States::Iter si(ss.states()); si(); si++, pi++) // iterate on paths and states simultaneously
+	{ 
 		const State& s = *si;
 		if(*pi) // is infeasible?
-		{ //cout<<"next step " << endl;
+		{  
 			const Path& ip = ***pi;
 			elm::String counterexample;
 			DBG("Path " << s.dumpPath() << color::Bold() << " minimized to " << color::NoBold() << pathToString(ip))
@@ -206,7 +209,9 @@ Analysis::IPStats DefaultAnalysis::ipcheck(States& ss, Vector<DetailedPath>& inf
 			if(valid)
 			{
 				DetailedPath reordered_path(reorderInfeasiblePath(ip, s.getDetailedPath()));
+			//	cout<<"next step before for " << endl;
 				reordered_path.optimize();
+			//	cout<<"next step before for " << endl;
 				addDetailedInfeasiblePath(reordered_path, infeasible_paths); // infeasible_paths += order(ip); to output proprer ffx!
 				DBG(color::On_IRed() << "Inf. path found: " << reordered_path << color::RCol())
 			}
@@ -222,7 +227,7 @@ Analysis::IPStats DefaultAnalysis::ipcheck(States& ss, Vector<DetailedPath>& inf
 					if(dbg_verbose == DBG_VERBOSE_ALL)
 					{
 						Path fp;
-						for(DetailedPath::EdgeIterator fpi(full_path); fpi; fpi++)
+						for(DetailedPath::EdgeIterator fpi(full_path); fpi(); fpi++)
 							fp += *fpi;
 						DBG(color::On_IRed() << "Inf. path found: " << pathToString(fp) << color::RCol() << " (unrefined)")
 					}
@@ -232,29 +237,28 @@ Analysis::IPStats DefaultAnalysis::ipcheck(States& ss, Vector<DetailedPath>& inf
 			}
 			onAnyInfeasiblePath();
 			delete *pi;
-			*pi=NULL;
+			// set (const Iter &i, const T &v)
+			//*pi=NULL;
+			sv_paths.set(pi,NULL);
 		}
 	}
-	for(Vector<Analysis::State>::Iter svi(new_sv); svi; svi++)
+ 
+	for(Vector<Analysis::State>::Iter svi(new_sv); svi(); svi++)
 		new_sv[svi].removeConstantPredicates(); // remaining constant predicates are tautologies, there is no need to keep them
+		
+		 
 	ss = new_sv; // TODO! this is copying states, horribly unoptimized, we only need to remove a few states!
 	return stats;
 }
 
-/*SLList<Analysis::State> DefaultAnalysis::listOfS(const Vector<Edge*>& ins) const
-{
-	SLList<State> sl;
-	for(Vector<Edge*>::Iterator i(ins); i; i++)
-		sl.addAll(EDGE_S.use(*i).states());
-	return sl;
-}*/
+ 
 
 LockPtr<Analysis::States> DefaultAnalysis::vectorOfS(const Vector<Edge*>& ins) const
 {
 	if(ins.count() == 1) // opti 
 		return EDGE_S.use(ins[0]);
 	LockPtr<States> s(new States());
-	for(Vector<Edge*>::Iter i(ins); i; i++)
+	for(Vector<Edge*>::Iter i(ins); i(); i++)
 		s->states().addAll(EDGE_S.use(*i)->states());
 	return s;
 }

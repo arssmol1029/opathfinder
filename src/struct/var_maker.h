@@ -35,11 +35,11 @@ public:
 	VarMaker() : start(0) { }
 	VarMaker(const VarMaker& vm) : tops(vm.tops.length()), start(vm.start) {
 		crash();
-		for(tops_t::Iter i(vm.tops); i; i++)
+		for(tops_t::Iter i(vm.tops); i(); i++)
 			tops.push(new OperandTop(**i));
 	}
 	~VarMaker() { // this should be called at the end of the analysis
-		for(tops_t::Iter topi(tops); topi; topi++)
+		for(tops_t::Iter topi(tops); topi(); topi++)
 			delete *topi;
 	}
 	inline bool isEmpty(void) const {
@@ -75,7 +75,7 @@ private:
 	int start;
 
 	void scale(int offset) {
-		for(tops_t::Iter i(tops); i; i++)
+		for(tops_t::Iter i(tops); i(); i++)
 			i->scale(+offset);
 	}
 	io::Output& print(io::Output& out) const;

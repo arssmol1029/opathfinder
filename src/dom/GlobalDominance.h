@@ -48,7 +48,8 @@ public:
 	};
 
 	GlobalDominance(const otawa::CFGCollection *cfgs, int flags) {
-		for(otawa::CFGCollection::Iter cfg(cfgs); cfg; cfg++) {
+		
+		for(otawa::CFGCollection::Iter cfg(cfgs); cfg(); cfg++) {
 			DBG("Computing dominance for CFG: " << cfg->name())
 
 			if(flags&BLOCK_DOM) {
@@ -66,8 +67,8 @@ public:
 			}
 
 			if(flags&EDGE_POSTDOM) {
-				genstruct::SLList<otawa::/*s*/graph::Edge*> sl; 
-				for(Block::EdgeIter i(cfg->exit()->ins()); i; i++)
+				List<otawa::/*s*/graph::Edge*> sl; 
+				for(Block::EdgeIter i(cfg->exit()->ins()); i(); i++)
 					sl += *i;
 				epdoms.put(*cfg, new EdgePostDom(*cfg, sl));
 				if(! (dbg_flags&DBG_DETERMINISTIC) )
@@ -77,11 +78,11 @@ public:
 	}
 
 	~GlobalDominance() {
-		for(genstruct::HashTable<CFG*, BlockDominance*>::PairIterator i(bdoms); i; i++)
+		for( HashMap<CFG*, BlockDominance*>::PairIter i(bdoms); i(); i++)
 			delete (*i).snd;
-		for(genstruct::HashTable<CFG*, EdgeDom*>::PairIterator i(edoms); i; i++)
+		for(HashMap<CFG*, EdgeDom*>::PairIter i(edoms); i(); i++)
 			delete (*i).snd;
-		for(genstruct::HashTable<CFG*, EdgePostDom*>::PairIterator i(epdoms); i; i++)
+		for(HashMap<CFG*, EdgePostDom*>::PairIter i(epdoms); i(); i++)
 			delete (*i).snd;
 	}
 
@@ -141,9 +142,9 @@ public:
 	}
 
 private:
-	genstruct::HashTable<CFG*, BlockDominance*> bdoms;
-	genstruct::HashTable<CFG*, EdgeDom*> edoms;
-	genstruct::HashTable<CFG*, EdgePostDom*> epdoms;
+	HashMap<CFG*, BlockDominance*> bdoms;
+	HashMap<CFG*, EdgeDom*> edoms;
+	HashMap<CFG*, EdgePostDom*> epdoms;
 	// BlockDominanceGen<PCGBlock, PCGEdge> pcg_dom;
 };
 

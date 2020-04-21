@@ -23,7 +23,7 @@
 #define _LOCAL_VARIABLES_H
 
 // #include <elm/avl/Set.h>
-#include <elm/data/SortedList.h> // ListSet
+//#include <elm/data/SortedList.h> // ListSet MDM
 #include <elm/data/ListSet.h>
 #include <elm/util/BitVector.h>
 #include <otawa/cfg/Edge.h>
@@ -31,8 +31,7 @@
 #include "operand.h"
 #include "../pretty_printing.h"
 
-// using namespace elm::genstruct; 
-using otawa::Edge;
+ using otawa::Edge;
 using elm::ListSet;
 
 
@@ -79,7 +78,7 @@ private:
 	void label(t::int32 id, const labels_t& labs)
 		{ return;
 		  if(!l[id]) l[id] = new labels_t(labs);
-		  else for(labels_t::Iter i(labs); i; i++) l[id]->add(*i); }
+		  else for(labels_t::Iter i(labs); i(); i++) l[id]->add(*i); }
 
 	inline int getIndex(t::int32 var_id) const
 		{ return var_id >= 0 ? var_id : thresold-var_id-1; } // tempvars id start at -1 for t1 and so forth

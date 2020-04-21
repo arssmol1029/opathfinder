@@ -26,7 +26,8 @@
 #ifndef _CFG_FEATURES_H
 #define _CFG_FEATURES_H
 #include <elm/PreIterator.h>
-#include <elm/genstruct/SLList.h>
+//#include <elm/inhstruct/SLList.h>
+#include <elm/data/List.h>
 #include <otawa/cfg/CFG.h>
 #include <otawa/cfg/features.h>
 
@@ -35,8 +36,8 @@ using otawa::CFG;
 using otawa::LOOP_HEADER;
 using otawa::ENCLOSING_LOOP_HEADER;
 using elm::PreIterator;
-using elm::genstruct::SLList;
-
+//using elm::inhstruct::SLList;
+using namespace elm;
 extern bool cfg_follow_calls; // TODO!! dirty
 
 template <class I, class T> inline T theOnly(PreIterator<I, T>& i) {
@@ -49,8 +50,8 @@ template <class I, class T> inline T theOnly(PreIterator<I, T>& i) {
 template <class I, class T> inline T theOnly(const PreIterator<I, T>& i) 
 	{ I j(static_cast<const I&>(i)); return theOnly(j); }
 	// { ASSERT(i); T rtn = *i; I j(static_cast<const I&>(i)); ASSERT(!++j); return rtn; }
-template <class T> inline SLList<T> singleton(const T& x) { SLList<T> l; l.add(x); return l; }
-
+//template <class T> inline SLList<T> singleton(const T& x) { SLList<T> l; l.add(x); return l; }
+template <class T> inline List<T> singleton(const T& x) { List<T> l; l.add(x); return l; }
 Option<Block*> getCaller(CFG* cfg);
 Block* getCaller(CFG* cfg, Block* def);
 inline Block* getCaller(Block* b, Block* def) { return getCaller(b->cfg(), def); }

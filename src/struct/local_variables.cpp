@@ -191,7 +191,7 @@ io::Output& LocalVariables::print(io::Output& out) const
 			if(l[i] && !(dbg_flags&DBG_DETERMINISTIC))
 			{
 				out << "     \t| ";
-				for(labels_t::Iter li(*l[i]); li; li++)
+				for(labels_t::Iter li(*l[i]); li(); li++)
 				// for(labels_t::Iterator li(*l[i]); li; li++)
 					out << IntFormat((long int)(*li)).hex() << ", ";
 			}

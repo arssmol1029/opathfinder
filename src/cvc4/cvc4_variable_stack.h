@@ -22,12 +22,12 @@
 #ifndef _CVC4_CVC4_VARIABLE_STACK_H
 #define _CVC4_CVC4_VARIABLE_STACK_H
 
-#include <elm/genstruct/AVLMap.h>
+#include <elm/avl/Map.h>
 #include <cvc4/expr/expr_manager.h>
 #include "../struct/operand.h"
 
 using CVC4::Expr;
-using elm::genstruct::AVLMap;
+using namespace elm::avl;
 
 typedef enum
 {
@@ -53,10 +53,10 @@ private:
 	inline char getRegId(t::int32 addr, stackmode_t mode) const { return (mode == VARIABLE_PREFIX) ? addr : -addr-1; }
 	inline Constant getMemId(Constant addr, stackmode_t mode) const { return (mode == VARIABLE_PREFIX) ? addr : -addr; }
 
-	AVLMap<t::int32, Expr> regmap; // registers
-	AVLMap<Constant, Expr> memmap; // relative addresses in memory
-	AVLMap<t::int32, Expr> topmap; // tops (v2 only)
-	AVLMap<t::intptr, Expr> itermap; // tops (v2 only)
+	Map<t::int32, Expr> regmap; // registers
+	Map<Constant, Expr> memmap; // relative addresses in memory
+	Map<t::int32, Expr> topmap; // tops (v2 only)
+	Map<t::intptr, Expr> itermap; // tops (v2 only)
 	const CVC4::Type integer; // Z
 	Expr expr_sp;
 	stackmode_t def_mode; // indicates what to default to (cannot be default)

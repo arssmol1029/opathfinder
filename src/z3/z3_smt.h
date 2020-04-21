@@ -44,10 +44,10 @@ private:
     elm::Vector<unsigned int> labels_hash;
 
     // SMT virtual pure methods
-    void initialize(const elm::genstruct::SLList<LabelledPredicate>& labelled_preds);
-    void initialize(const LocalVariables& lv, const elm::genstruct::HashTable <Constant, const Operand*, ConstantHash> & mem, DAG& dag) { }
+    void initialize(const List<LabelledPredicate>& labelled_preds);
+    void initialize(const LocalVariables& lv, const  HashMap <Constant, const Operand*, ConstantHash> & mem, DAG& dag) { }
     bool checkPredSat();
-    bool retrieveUnsatCore(Analysis::Path& path, const elm::genstruct::SLList<LabelledPredicate>& labelled_preds, std::basic_string<char>& unsat_core_output);
+    bool retrieveUnsatCore(Analysis::Path& path, const List<LabelledPredicate>& labelled_preds, std::basic_string<char>& unsat_core_output);
     z3::expr getExpr(const Predicate& p);
     z3::expr getExpr(const Operand& o);
 };

@@ -47,9 +47,11 @@ p::declare Analysis1::reg = p::init("otawa::pathfinder::pathfinder", Version(2, 
 */
 void Analysis1::processCFG(CFG* cfg, bool use_initial_data)
 {
+					cout << " processCFG cfg1"<<endl;
+
 #ifdef V1
 	ASSERT(flags&VIRTUALIZE_CFG);
-	
+	cout << " processCFG cfg1 1"<<endl;
 	WorkingList wl;
 	vm = new VarMaker();
 /* begin */
@@ -59,6 +61,7 @@ void Analysis1::processCFG(CFG* cfg, bool use_initial_data)
 		/* s_h ← nil */
 		/* status_h ← ENTER */
 	/* for e ∈ entry.outs */
+	cout << " processCFG cfg1"<<endl;
 	for(Block::EdgeIter e(cfg->entry()->outs()); e; e++)
 	{
 		/* s_e ← T */
@@ -171,7 +174,7 @@ void Analysis1::I(Block* b, LockPtr<States> s)
 	if(b->isBasic())
 	{
 		DBGG(Bold() << "-\tI(b=" << b << ") " << NoBold() << IYel() << "x" << s->count() << RCol() << printFixPointStatus(b))
-		for(States::Iter si(s->states()); si; si++)
+		for(States::Iter si(s->states()); si(); si++)
 			(*s)[si].processBB(b->toBasic(), *vm, flags);
 	}
 	else if(b->isEntry())

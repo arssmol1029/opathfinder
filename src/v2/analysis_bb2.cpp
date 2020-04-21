@@ -49,7 +49,7 @@ int Analysis::State::SemanticParser::process(const sem::PathIter& inst)
 	const bool in_conditional_segment = (lastCond().op != NOP);
 
 	if(inst.isCond())
-		last_condition = inst;
+		last_condition = *inst;
 
 	// parse conservatively conditional segments of the BB: set top to everything that is written there
 	if(in_conditional_segment && (op != IF && op != CONT && op != BRANCH))
@@ -73,7 +73,7 @@ int Analysis::State::SemanticParser::process(const sem::PathIter& inst)
 	}
 	// set proper labels (will be removed by scratch if necessary)
 	if(! in_conditional_segment) // if we are in sequential segment of BB
-		s.updateLabels(inst);
+		s.updateLabels(*inst);
 	
 	switch(op)
 	{
@@ -327,27 +327,28 @@ const Operand* Analysis::State::getPtr(t::int32 var_id) const
  */
 void Analysis::State::wipeMemory(VarMaker& vm)
 {
-	DBG(color::IRed() << "  Wiping the memory (" << mem.count() << " items)")
+ 	DBG(color::IRed() << "  Wiping the memory (" << mem.count() << " items)")
 	mem.clear();
 
 	// collect all OperandMems
 	avl::Map<const Operand*, const Operand*> topmap; // match a mem with a top
 	const Operand *opdm, *opdtop;
-	for(LocalVariables::Iter i(lvars); i; i++)
-		if(lvars[i])
-			while((opdm = lvars[i]->involvesMemory()))
-			{
+	for(LocalVariables::Iter i(lvars); i(); i++)
+	
+		if(lvars[*i])
+			while((opdm = lvars[*i]->involvesMemory()))
+			{	 
 				opdtop = topmap.get(opdm, NULL);
 				if(! opdtop)
 				{
 					opdtop = vm.new_top();
 					topmap.put(opdm, opdtop);
 				}
-				if(Option<const Operand*> mb_newopd = lvars[i]->update(*dag, opdm, opdtop))
-					set(i, *mb_newopd);
+				if(Option<const Operand*> mb_newopd = lvars[*i]->update(*dag, opdm, opdtop))
+					set(*i, *mb_newopd);
 			}
 
-	for(MutablePredIterator piter(*this); piter; piter++)
+	/*for(MutablePredIterator   piter(*this); piter(); piter++)
 	{
 		while((opdm = piter->pred().involvesMemory()))
 		{
@@ -357,28 +358,60 @@ void Analysis::State::wipeMemory(VarMaker& vm)
 				opdtop = vm.new_top();
 				topmap.put(opdm, opdtop);
 			}
+		//	generated_preds.at(piter).updatePred(*dag, opdm, opdtop);
+
 			piter.item().updatePred(*dag, opdm, opdtop);
-		}		
+		}	*/
+		
+	for(List<LabelledPredicate>::PrecIter   piter(generated_preds); piter(); piter++)
+	{
+		 
+		while((opdm = piter->pred().involvesMemory()))
+		{	 
+			
+			opdtop = topmap.get(opdm, NULL);
+			if(! opdtop)
+			{
+				opdtop = vm.new_top();
+				topmap.put(opdm, opdtop);
+			}
+			generated_preds.at(piter).updatePred(*dag, opdm, opdtop);
+
+			//piter.item().updatePred(*dag, opdm, opdtop);
+		}	
+		
+		
+		/*for(List<LabelledPredicate>::PrecIter iter(generated_preds); iter(); )
+	{
+		if(dbg_verbose == DBG_VERBOSE_ALL)
+			prev_str = _ << iter.item().pred();
+		//if(iter.item().updatePred(*dag, dag->mem(opdm), expr))
+			if(generated_preds.at(iter).updatePred(*dag, dag->mem(opdm), expr))*/	
 	}
+		 
 }
 
 void Analysis::State::clampPredicates(VarMaker &vm)
 {
-	for(LocalVariables::Iter i(lvars); i; i++)
-		if(lvars[i] && lvars[i]->count() >= 12)
-			lvars[i] = vm.new_top();
+		 
+	for(LocalVariables::Iter i(lvars); i(); i++)
+		if(lvars[*i] && lvars[*i]->count() >= 12)
+			lvars[*i] = vm.new_top();
 
 	elm::Vector<Constant> toscratch;
-	for(mem_t::PairIterator iter(mem); iter; iter++)
+	for(mem_t::PairIter iter(mem); iter(); iter++)
 		if((*iter).snd->count() >= 12)
 			toscratch.push((*iter).fst);
-	for(elm::Vector<Constant>::Iter i(toscratch); i; i++)
-		mem[i] = vm.new_top();
+	for(elm::Vector<Constant>::Iter i(toscratch); i(); i++){
+		mem[*i] = vm.new_top();
+		 
+	}
+		 
 	// for(MutablePredIterator piter(*this); piter; piter++)
 }
 
 void Analysis::State::updateLabels(const sem::inst& seminst)
-{
+{	 
 	switch(seminst.op)
 	{
 		case NOP: case ASSUME: case BRANCH: case TRAP: case CONT: case IF: case SCRATCH: case SETI: case SETP: case SPEC: // nothing to do
@@ -405,6 +438,7 @@ void Analysis::State::updateLabels(const sem::inst& seminst)
 		default:
 			crash();
 	}
+	 
 }
 
 /**

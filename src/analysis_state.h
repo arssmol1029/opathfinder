@@ -23,9 +23,8 @@
 #define _ANALYSIS_STATE_H
 
 #include <elm/avl/Set.h>
-#include <elm/genstruct/HashTable.h>
-// #include <elm/genstruct/SLList.h>
-#include <otawa/cfg/Edge.h>
+#include <elm/data/HashMap.h>
+ #include <otawa/cfg/Edge.h>
 #include <otawa/cfg/features.h>
 #include <otawa/dfa/State.h> // dfa::State: isInitialized(addr), get(addr, _)...
 #include <otawa/sem/PathIter.h>
@@ -40,13 +39,12 @@
 
 using namespace otawa;
 using otawa::sem::PathIter;
-using elm::genstruct::HashTable;
-using elm::genstruct::SLList;
+using namespace elm;
 
 class Widenor;
 class Analysis::State  : public elm::Lock {
 private:
-	typedef elm::genstruct::HashTable<Constant, const Operand*, ConstantHash> mem_t;
+	typedef HashMap<Constant, const Operand*, ConstantHash> mem_t;
 
 	const context_t* context;
 	// v2
@@ -66,9 +64,9 @@ private:
 #ifdef V1
 	ConstantVariables constants; // remember in an array the variables that have been identified to a constant (e.g. t2 = 4)
 #endif
-	elm::genstruct::SLList<LabelledPredicate> labelled_preds; // previously generated predicates
-	elm::genstruct::SLList<LabelledPredicate> generated_preds; // predicates local to the current BB
-	elm::genstruct::SLList<LabelledPredicate> generated_preds_taken; // if there is a conditional, the taken preds will be saved here and the not taken preds will stay in generated_preds
+	List<LabelledPredicate> labelled_preds; // previously generated predicates
+	List<LabelledPredicate> generated_preds; // predicates local to the current BB
+	List<LabelledPredicate> generated_preds_taken; // if there is a conditional, the taken preds will be saved here and the not taken preds will stay in generated_preds
 		// that have been updated and need to have their labels list updated (add the next edge to the LabelledPreds struct)
 	class PredIterator;
 	class SemanticParser;
@@ -81,7 +79,7 @@ public:
 	State(const State& s);
 	inline const DetailedPath& getDetailedPath() const { return path; }
 	inline Edge* lastEdge() const { return path.lastEdge(); }
-	inline const elm::genstruct::SLList<LabelledPredicate>& getLabelledPreds() const { return labelled_preds; }
+	inline const List<LabelledPredicate>& getLabelledPreds() const { return labelled_preds; }
 #ifdef V1
 	inline const ConstantVariables& getConstants() const { return constants; }
 #endif
@@ -97,7 +95,7 @@ public:
 	inline const OperandVar& getSP() const { return context->sp; }
 
 	// analysis_state.cpp
-	//State& operator=(const State& s) ; //MDM decomment
+	//State& operator=(const State& s) ; //MDM comment
 	inline elm::String dumpPath() const { return path.toString(); }
 	elm::String dumpMem() const;
 
@@ -127,7 +125,7 @@ public:
 	int  processSemInst2(SemanticParser& semp);
 	int invalidateStackBelow(const Constant& stack_limit);
 
-	inline void dumpPredicates() const { for(PredIterator iter(*this); iter; iter++) DBG(*iter); }
+	inline void dumpPredicates() const { for(PredIterator iter(*this); iter(); iter++) DBG(*iter); }
 	inline const State* operator->(void) const { return this; }
 	friend io::Output& operator<<(io::Output& out, const State& s) { return s.print(out); }
 
@@ -137,7 +135,7 @@ private:
 	void setPredicate(PredIterator &iter, const LabelledPredicate &labelled_predicate);
 	void movePredicateToGenerated(PredIterator &iter);
 	void removePredicate(PredIterator &iter);
-	elm::genstruct::SLList<LabelledPredicate> labelPredicateList(const elm::genstruct::SLList<LabelledPredicate>& pred_list, Edge* label);
+	List<LabelledPredicate> labelPredicateList(const List<LabelledPredicate>& pred_list, Edge* label);
 	io::Output& print(io::Output& out) const;
 
 	// analysis_bb2.cpp
@@ -193,7 +191,7 @@ private:
 		inline bool operator[](Pair<Constant, const Operand*> pair) const { return mems.contains(pair.fst); }
 
 		io::Output& printMems(io::Output& out) const {
-			for(Set<Constant>::Iterator i(mems); i; i++)
+			for(Set<Constant>::Iter i(mems); i(); i++)
 				out << *i << ", ";
 			return out;
 		}
@@ -233,7 +231,7 @@ private:
 		};
 
 	public:
-		inline PredIterator(void) { }
+	//	inline PredIterator(void) { }
 		inline PredIterator(const Analysis::State& analysis_state)
 			: state(GENERATED_PREDS), gp_iter(analysis_state.generated_preds), lp_iter(analysis_state.labelled_preds) { updateState(); }
 		inline PredIterator(const PredIterator& source): gp_iter(source.gp_iter), lp_iter(source.lp_iter) { }
@@ -243,7 +241,7 @@ private:
 		inline bool ended(void) const
 			{ return (state == DONE); }
 		inline const LabelledPredicate& item(void) const
-			{ return (state == GENERATED_PREDS) ? gp_iter.item() : lp_iter.item(); }
+			{ return (state == GENERATED_PREDS) ? /*gp_iter.item() : lp_iter.item();*/ *gp_iter : *lp_iter;}
 		// this behaves fine when called while state == DONE. We use this in the code as of 2014-11-14 (for movePredicateToGenerated)
 		void next(void) {
 			if(state == GENERATED_PREDS) gp_iter++;
@@ -263,10 +261,10 @@ private:
 		}
 		friend class Analysis::State;
 		pred_iterator_state_t state;
-		elm::genstruct::SLList<LabelledPredicate>::Iterator gp_iter; // Generated predicates (local) iterator 
-		elm::genstruct::SLList<LabelledPredicate>::Iterator lp_iter; // Labelled predicates (previous BBs) iterator
+		List<LabelledPredicate>::Iter gp_iter; // Generated predicates (local) iterator 
+		List<LabelledPredicate>::Iter lp_iter; // Labelled predicates (previous BBs) iterator
 	}; // PredIterator class
-	
+	/*
 	class MutablePredIterator: public PreIterator<MutablePredIterator, LabelledPredicate&> {
 		enum pred_iterator_state_t {
 			GENERATED_PREDS, // must have !gp_iter.ended()
@@ -301,9 +299,9 @@ private:
 
 		friend class Analysis::State;
 		pred_iterator_state_t state;
-		elm::genstruct::SLList<LabelledPredicate>::MutableIterator gp_iter;
-		elm::genstruct::SLList<LabelledPredicate>::MutableIterator lp_iter;
-	};  
+		List<LabelledPredicate>::MutableIterator gp_iter;
+		List<LabelledPredicate>::MutableIterator lp_iter;
+	};*/  
 
 	struct MemCell {
 		MemCell(Constant addr, const Operand* val) : addr(addr), val(val) { }

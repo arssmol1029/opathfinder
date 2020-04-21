@@ -23,15 +23,12 @@
 #define _PROGRESS_H
 
 #include <ctime> // clock
-#include <elm/genstruct/HashTable.h>
-#include <elm/string/String.h>
-//#include <otawa/cfg/CFG.h>
-#include "analysis.h"
+ #include <elm/string/String.h>
+ #include "analysis.h"
 #include "debug.h"
 #include "cfg_features.h"
 
-using elm::genstruct::HashTable;
-using otawa::Block;
+ using otawa::Block;
 
 // solver progress bar
 /* example: [■■       ] 4 states */
@@ -105,8 +102,8 @@ public:
 	Progressv1(CFG* main, bool v2 = false) : lines(0), maxlines(-1), v2(v2) { onEntry(main); }
 	void onBlock(Block* b) {
 		bool all_leave = true; // enable when on sequential level
-		for(LoopHeaderIter lh(b); lh; lh++) {
-			if(loopStatus(lh) != LEAVE)	{
+		for(LoopHeaderIter lh(b); lh(); lh++) {
+			if(loopStatus(*lh) != LEAVE)	{
 				all_leave = false;
 				break;
 			}
@@ -136,8 +133,8 @@ private:
 	inline void onExit (CFG* cfg) { if(cfgs.pop() != cfg && !v2) crash(); }
 	void onBasic(BasicBlock* bb) { 
 		bool all_leave = true;
-		for(LoopHeaderIter lh(bb); lh; lh++)
-			if(loopStatus(lh) != LEAVE)	{
+		for(LoopHeaderIter lh(bb); lh(); lh++)
+			if(loopStatus(*lh) != LEAVE)	{
 				all_leave = false;
 				break;
 			}
@@ -244,7 +241,7 @@ public:
 
 		int x = 0;
 		float t;
-		for(elm::Vector<Stats>::Iter i(funs); i; i++)
+		for(elm::Vector<Stats>::Iter i(funs); i(); i++)
 			if(funs[i].cfg == cfg)
 			{
 				x = funs[i].x;
@@ -272,7 +269,7 @@ private:
 	static inline void indent(io::Output& out, int n)
 		{ for(int i = 0; i < n; i++) out << " "; }
 	inline void increaseFuns()
-		{ for(elm::Vector<Stats>::Iter i(funs); i; i++) funs[i]++; }
+		{ for(elm::Vector<Stats>::Iter i(funs); i(); i++) funs[i]++; }
 
 	int depth;
 	elm::Vector<Stats> funs;

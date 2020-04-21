@@ -47,18 +47,23 @@ public:
 	void apply(const States& ss, VarMaker& vm, bool local_sp, bool dbg = true, bool clear_path = false);
 	void appliedTo(const State& s, VarMaker& vm);
 	void minimize(VarMaker& vm, bool clean) const;
-	inline void removeTautologies(void) 			{ for(Iter i(this->theStates); i; i++) theStates[i].removeTautologies(); }
-	inline void prepareFixPoint(void) 				{ for(Iter i(this->theStates); i; i++) theStates[i].prepareFixPoint(); }
-	void finalizeLoop(OperandIter* n, VarMaker& vm)	{ for(Iter i(this->theStates); i; i++) theStates[i].finalizeLoop(n, vm); }
+	inline void removeTautologies(void) 			{ 
+		
+		for(Iter i(this->theStates); i(); i++) {
+			theStates[i].removeTautologies();
+		}
+	 }
+	inline void prepareFixPoint(void) 				{ for(Iter i(this->theStates); i(); i++) theStates[i].prepareFixPoint(); }
+	void finalizeLoop(OperandIter* n, VarMaker& vm)	{ for(Iter i(this->theStates); i(); i++) theStates[i].finalizeLoop(n, vm); }
 	inline void widening(const Operand* n) { ASSERT(theStates.count() <= 1); if(theStates.count() == 1) theStates[0].widening(n); } // needs max one state
 	void printLoopBoundOf(const Operand *oi) const;
 	void checkForSatisfiableSP() const; //MDM
  
-	inline void clearPath() { for(Iter i(this->theStates); i; i++) theStates[i].clearPath(); }
-	inline void resetSP()   { for(Iter i(this->theStates); i; i++) theStates[i].resetSP(); }
-	inline void onCall(SynthBlock* sb)   { for(Iter i(this->theStates); i; i++) theStates[i].onCall(sb); }
-	inline void onReturn(SynthBlock* sb) { for(Iter i(this->theStates); i; i++) theStates[i].onReturn(sb); }
-	inline void onLoopExit (Block* b)    { for(Iter i(this->theStates); i; i++) theStates[i].onLoopExit(b); }
+	inline void clearPath() { for(Iter i(this->theStates); i(); i++) theStates[i].clearPath(); }
+	inline void resetSP()   { for(Iter i(this->theStates); i(); i++) theStates[i].resetSP(); }
+	inline void onCall(SynthBlock* sb)   { for(Iter i(this->theStates); i(); i++) theStates[i].onCall(sb); }
+	inline void onReturn(SynthBlock* sb) { for(Iter i(this->theStates); i(); i++) theStates[i].onReturn(sb); }
+	inline void onLoopExit (Block* b)    { for(Iter i(this->theStates); i(); i++) theStates[i].onLoopExit(b); }
 	// inline void onLoopEntry(Block* b)    { for(Iter i(this->s); i; i++) s[i].onLoopEntry(b); }
 	void onLoopExit (Edge* e) {
 		Block* h = LOOP_EXIT_EDGE(e);
@@ -76,13 +81,13 @@ public:
  		//for(Iter i(ss); i; i++) out =out << ss/*.s[i].dumpEverything()*/<<endl; 
 		return out << ss.theStates; };
 	inline friend io::Output& operator<<(io::Output& out, const elm::Vector<State> &s) { 
- 		for(Iter i(s); i; i++) out =out << s[i]/*.dumpEverything()*/<<endl; 
+ 		for(Iter i(s); i(); i++) out =out << *i/*.dumpEverything()*/<<endl; 
 		return out;
 	};
 
 	elm::String dump() const {
 		elm::String rtn;
-		for(Iter i(this->theStates); i; i++)
+		for(Iter i(this->theStates); i(); i++)
 			rtn = rtn.concat(i->dumpEverything());
 		return rtn;
 	};

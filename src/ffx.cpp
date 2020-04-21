@@ -99,7 +99,7 @@ void FFX::sanitizeCallReturns(void)
 	    DetailedPath & bla =infeasible_paths[i];  
  
 			  
-		for(SLList<DetailedPath::FlowInfo>::Iterator iter(bla.path()); iter; iter++)	
+		for(List<DetailedPath::FlowInfo>::PrecIter iter(bla.path()); iter(); iter++)	
 		{
 			if(iter->isEdge())
 			{
@@ -136,13 +136,13 @@ void FFX::sanitizeCallReturns(void)
 void FFX::outputSortedInfeasiblePaths(io::Output& FFXFile)
 {
 	elm::Vector<CFG*> funs;
-	for(elm::Vector<DetailedPath>::Iter iter(infeasible_paths); iter; iter++)
+	for(elm::Vector<DetailedPath>::Iter iter(infeasible_paths); iter(); iter++)
 		if(!funs.contains(iter->function()))
 			funs.push(iter->function());
-	for(elm::Vector<CFG*>::Iter i(funs); i; i++)
+	for(elm::Vector<CFG*>::Iter i(funs); i(); i++)
 	{
 		FFXFile << indent(  ) << "<function name=\"" << i->name() << "\">" << endl; indent(+1);
-		for(elm::Vector<DetailedPath>::Iter iter(infeasible_paths); iter; iter++)
+		for(elm::Vector<DetailedPath>::Iter iter(infeasible_paths); iter(); iter++)
 			if(iter->function() == *i && checkPathValidity(*iter, false))
 				printInfeasiblePath(FFXFile, *iter);
 		FFXFile << indent(-1) << "</function>" << endl;
@@ -156,11 +156,11 @@ void FFX::outputSortedInfeasiblePaths(io::Output& FFXFile)
  */
 void FFX::printInfeasiblePath(io::Output& FFXFile, const DetailedPath& ip)
 {
-	SLList<ffx_tag_t> open_tags;
-	SLList<Block*> caller_q;
+	List<ffx_tag_t> open_tags;
+	List<Block*> caller_q;
 	// int active_loops = 0, active_calls = 0;
 	FFXFile	<< indent(  ) << "<not-all seq=\"true\">" << endl; indent(+1);
-	for(DetailedPath::Iterator iter(ip); iter; iter++)
+	for(DetailedPath::Iterator iter(ip); iter(); iter++)
 	{
 		if(iter->isEdge())
 		{
@@ -215,7 +215,7 @@ void FFX::printInfeasiblePath(io::Output& FFXFile, const DetailedPath& ip)
 					FFXFile << indent(  ) << "<!-- skipped call edge of " << e->target()->toSynth()->callee()->name() << " -->" << endl;
 					continue;
 				}
-				cerr << "WARNING: found a call edge (" << e->source() << "->" << e->target() << ") not followed by a call element. end of path=" << !bool(iter) << endl;
+				cerr << "WARNING: found a call edge (" << e->source() << "->" << e->target() << ") not followed by a call element. end of path=" /*<< !bool(iter)*/ << endl;
 				// target is a call block: replace with callee entry
 				Block* callee_entry_target = theOnly(e->target()->toSynth()->callee()->entry()->outs())->target();
 				ASSERTP(callee_entry_target->isBasic(), "entry does not point to a BasicBlock???")
@@ -239,7 +239,7 @@ void FFX::printInfeasiblePath(io::Output& FFXFile, const DetailedPath& ip)
 					continue;
 				}
 				// ASSERTP(lastIsCaller(open_tags), "!lastIsCaller(" << open_tags << "), ip=" << ip);
-				for(CFG::CallerIter citer(e->target()->cfg()->callers()); citer; citer++)
+				for(CFG::CallerIter citer(e->target()->cfg()->callers()); citer(); citer++)
 				{
 					if(*citer == caller_q.first())
 					{
@@ -341,7 +341,7 @@ void FFX::printInfeasiblePath(io::Output& FFXFile, const DetailedPath& ip)
 		else crash(); // we should handle all kinds
 	}
 	// close running <loop ... > environments
-	for(SLList<ffx_tag_t>::Iterator open_tags_iter(open_tags); !open_tags_iter.ended(); open_tags_iter++)
+	for(List<ffx_tag_t>::Iter open_tags_iter(open_tags); !open_tags_iter.ended(); open_tags_iter++)
 	{
 		switch(*open_tags_iter)
 		{
@@ -371,7 +371,7 @@ void FFX::printInfeasiblePath(io::Output& FFXFile, const DetailedPath& ip)
 void FFX::writeGraph(io::Output& GFile, const elm::Vector<DetailedPath>& ips)
 {
 	int max = 0;
-	for(elm::Vector<DetailedPath>::Iter i(ips); i; i++)
+	for(elm::Vector<DetailedPath>::Iter i(ips); i(); i++)
 	{
 		int c = i->countEdges();
 		if(c > max) max = c;
@@ -380,20 +380,20 @@ void FFX::writeGraph(io::Output& GFile, const elm::Vector<DetailedPath>& ips)
 	for(int i =0; i<max; i++)
 		vals.push(0);
 	GFile << "Length \tCount\n";
-	for(elm::Vector<DetailedPath>::Iter i(ips); i; i++)
+	for(elm::Vector<DetailedPath>::Iter i(ips); i(); i++)
 	{
 		int c = i->countEdges();
 		vals[c-1]++;
 	}
 	int i = 0;
-	for(elm::Vector<int>::Iter iter(vals); iter; iter++)
+	for(elm::Vector<int>::Iter iter(vals); iter(); iter++)
 		GFile << ++i << " \t" << *iter << endl; // output 24 1 and so on
 }
 
 bool FFX::checkPathValidity(const DetailedPath& ip, bool critical) const
 {
 	elm::Vector<DetailedPath::FlowInfo> v;
-	for(DetailedPath::Iterator iter(ip); iter; iter++)
+	for(DetailedPath::Iterator iter(ip); iter(); iter++)
 		switch(iter->kind())
 		{
 			case DetailedPath::FlowInfo::KIND_EDGE: // Edge
@@ -512,7 +512,7 @@ elm::String FFX::indent(int indent_increase)
  * @brief      Gets the last caller from a list of open tags.
  * @param      open_tags  The open tags
  */
-bool FFX::lastIsCaller(SLList<ffx_tag_t> open_tags)
+bool FFX::lastIsCaller(List<ffx_tag_t> open_tags)
 {
 	return open_tags && open_tags.first() == FFX_TAG_CALL;
 }

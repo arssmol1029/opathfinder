@@ -74,10 +74,10 @@ LockPtr<Analysis::States> Analysis::I(const elm::Vector<Edge*>::Iter& e, LockPtr
 		DBGG("-\tpropagating bottom state")
 	// DBGG(Bold() << "-\tI(e= " << NoBold() << e << Bold() << " )" << NoBold() << (e->source()->isEntry() ? " (entry)" : ""))
 	if(! e->source()->isEntry()) // do not process CFG entry: no generated preds and uninteresting edge to add (everything comes from the entry)
-		for(States::Iter si(s->states()); si; si++)
-			(*s)[si].appendEdge(e);
-	if(LOOP_EXIT_EDGE(e))
-		s->onLoopExit(e);
+		for(States::Iter si(s->states()); si(); si++)
+			(*s)[si].appendEdge(*e);
+	if(LOOP_EXIT_EDGE(*e))
+		s->onLoopExit(*e);
 	return s;
 }
 
@@ -89,7 +89,7 @@ LockPtr<Analysis::States> Analysis::I(const elm::Vector<Edge*>::Iter& e, LockPtr
  */
 bool Analysis::allEdgesHaveTrace(const elm::Vector<Edge*>& edges) const
 {
-	for(elm::Vector<Edge*>::Iter iter(edges); iter; iter++)
+	for(elm::Vector<Edge*>::Iter iter(edges); iter(); iter++)
 		if(!EDGE_S.exists(*iter))
 			return false;
 	DBGG("-..." << edges)
@@ -104,7 +104,7 @@ bool Analysis::allEdgesHaveTrace(const elm::Vector<Edge*>& edges) const
  */
 bool Analysis::allEdgesHaveTrace(const Block::EdgeIter& biter) const
 {
-	for(Block::EdgeIter i(biter); i; i++)
+	for(Block::EdgeIter i(biter); i(); i++)
 		if(!EDGE_S.exists(*i))
 			return false;
 	return true;
@@ -118,7 +118,7 @@ bool Analysis::allEdgesHaveTrace(const Block::EdgeIter& biter) const
  */
 bool Analysis::anyEdgeHasTrace(const elm::Vector<Edge*>& edges) const
 {
-	for(elm::Vector<Edge*>::Iter iter(edges); iter; iter++)
+	for(elm::Vector<Edge*>::Iter iter(edges); iter(); iter++)
 		if(EDGE_S.exists(*iter))
 			return true;
 	return false;
@@ -132,7 +132,7 @@ bool Analysis::anyEdgeHasTrace(const elm::Vector<Edge*>& edges) const
  */
 bool Analysis::anyEdgeHasTrace(const Block::EdgeIter& biter) const
 {
-	for(Block::EdgeIter i(biter); i; i++)
+	for(Block::EdgeIter i(biter); i(); i++)
 		if(EDGE_S.exists(*i))
 			return true;
 	return false;
@@ -149,7 +149,7 @@ bool Analysis::checkInfeasiblePathValidity(const elm::Vector<Analysis::State>& s
 {
 	// check that all the paths going to the current BB are sound with the minimized inf. path we just found
 	elm::Vector<Option<Path*> >::Iter pi(sv_paths);
-	for(elm::Vector<Analysis::State>::Iter si(sv); si; si++, pi++) // iterate through paths at the same time
+	for(elm::Vector<Analysis::State>::Iter si(sv); si(); si++, pi++) // iterate through paths at the same time
 	{
 		// if feasible path && contained in the minimized inf. path
 		if((*pi).isNone() && isSubPath(si->getDetailedPath().toOrderedPath(), infeasible_path))
@@ -170,7 +170,7 @@ DetailedPath Analysis::reorderInfeasiblePath(const Path& ip, const DetailedPath&
 {
 	DetailedPath ordered_ip(full_path.function());
 	// parse the detailed path and add all the edges that match the Path ip and the loop entries
-	for(DetailedPath::Iterator full_path_iter(full_path); full_path_iter; full_path_iter++)
+	for(DetailedPath::Iterator full_path_iter(full_path); full_path_iter(); full_path_iter++)
 	{
 		if(full_path_iter->isEdge())
 		{

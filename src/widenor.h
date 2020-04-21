@@ -46,7 +46,7 @@ private:
 // this assumes all variables & memory involved are already general expr
 class Widenor : public OperandEndoVisitor
 {
-	typedef genstruct::HashTable<Constant, const Operand*, ConstantHash> mem_t;
+	typedef HashMap<Constant, const Operand*, ConstantHash> mem_t;
 public:
 	// self is the operand that should not be replaced, n is the OperandIter
 	Widenor(const Analysis::State& s, const Operand* self, const Operand* n)
@@ -62,7 +62,7 @@ public:
 	const Operand* visit(const class OperandMem& g)  { 
 		if(g == *self)
 			return &g;
-		return (*mem[g.addr()])->accept(rollback); // we need to (smartly) replace I by I-1
+		return (*mem[g.addr()])/*->MDM*/.accept(rollback); // we need to (smartly) replace I by I-1
 	}
 	const Operand* visit(const class OperandTop& g)  { return &g; }
 	const Operand* visit(const class OperandIter& g) { return &g; }

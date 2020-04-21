@@ -34,7 +34,7 @@ void BlockDominance::RPO::process(DiGraph *g, Vertex * in)
 	/* O ← [] */ // order
 	O.clear();
 	/* S ← [ε] */ // stack
-	genstruct::SLList<Vertex*> S;
+	List<Vertex*> S;
 	S.add(/*g->entry() MDM change*/in);
 	/* D ← { } */ // done
 	elm::Vector<Vertex*> D;
@@ -47,7 +47,7 @@ void BlockDominance::RPO::process(DiGraph *g, Vertex * in)
 			D.push(v);
 		/* if ∃ (v, w) ∈ E, w ∉ D then */
 		bool all_done = true;
-		for(Vertex::EdgeIter e(v->outs()); e; e++)
+		for(Vertex::EdgeIter e(v->outs()); e(); e++)
 			if(! D.contains(e->sink())) {
 				all_done = false;
 				/* S ← w :: S */
@@ -78,14 +78,14 @@ void BlockDominance::DominanceProblem(DiGraph *g) {
 		/* Changed ← false */
 		changed = false;
 		/* for all nodes, b, in reverse postorder (except start node) */
-		for(RPO::Iterator b(rpo.toList()); b; b++) {
+		for(RPO::Iterator b(rpo.toList()); b(); b++) {
 			//if(b == g->entry()) //MDM change
-			if(b ==  entry)
+			if(*b ==  entry)
 				continue;
 			/* new idom ← first (processed) predecessor of b // (pick one) */
 			Vertex* new_idom = NULL;
 			/* for all other predecessors, p, of b */
-			for(Vertex::EdgeIter pe(b->ins()); pe; pe++) {
+			for(Vertex::EdgeIter pe(b->ins()); pe(); pe++) {
 				/* if doms[p] != Undefined // i.e., if doms[p] already calculated */
 				if(doms.exists(pe->source()))
 					/* new idom ← intersect(p, new idom) */
@@ -93,9 +93,9 @@ void BlockDominance::DominanceProblem(DiGraph *g) {
 			}
 			ASSERT(new_idom);
 			/* if doms[b] != new idom */
-			if(doms.get(b, NULL) != new_idom) {
+			if(doms.get(*b, NULL) != new_idom) {
 				/* doms[b] ← new idom */
-				doms.put(b, new_idom);
+				doms.put(*b, new_idom);
 				/* Changed ← true */
 				changed = true;
 			}
@@ -124,7 +124,7 @@ Vertex* BlockDominance::intersect(Vertex* b1, Vertex* b2) {
 
 io::Output& BlockDominance::print(io::Output& out) const {
 	bool first = true;
-	for(genstruct::HashTable<Vertex*, Vertex*>::PairIterator i(doms); i; i++) {
+	for(HashMap<Vertex*, Vertex*>::PairIter i(doms); i(); i++) {
 		out << (first?"":",  ") << (*i).fst << ":" << (*i).snd;
 		first = false;
 	}

@@ -30,12 +30,8 @@
 #define _ANALYSIS_H
 
 // #define V1 // v1 support (slows down v2 and v3)
-//#include <elm/data/Vector.h>
+ 
 #include <otawa/cfg/features.h>
-//#include <otawa/dfa/State.h>
-//#include <elm/genstruct/SLList.h>
-//#include <otawa/cfg/Edge.h>
-#include <elm/genstruct/HashTable.h>
 #include <otawa/prop/Identifier.h>
 #include "detailed_path.h"
 #include "dom/GlobalDominance.h"
@@ -50,13 +46,13 @@
 #include <otawa/dfa/State.h>
 using namespace otawa;
 using namespace elm;
-using elm::genstruct::SLList;
+ 
 using  elm::Vector; 
 using  otawa::dfa::State; 
 
 class Analysis {
 public:
-	typedef elm::genstruct::SLList<Edge*> OrderedPath;
+	typedef List<Edge*> OrderedPath;
 	typedef elm::avl::Set<Edge*> Path;
 	class State; // Abstract state corresponding to a set of paths at one point of the program
 	class States; // Collection of State representing an abstract state at one point of the program

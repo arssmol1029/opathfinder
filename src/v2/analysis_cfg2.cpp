@@ -49,11 +49,13 @@ p::declare Analysis2::reg = p::init("otawa::pathfinder::pathfinder", Version(2, 
 */
 void Analysis2::processCFG(CFG* cfg, bool use_initial_data)
 {
+	
+		 
 	ASSERT(! (flags&VIRTUALIZE_CFG));
 	DBGG(IPur() << "==>\"" << cfg->name() << "\"")
 	if(flags&SHOW_PROGRESS)
 		progress->enter(cfg);
-	
+	 
 	WorkingList wl;
 	const LockPtr<VarMaker> vm_backup = vm;
 	vm = LockPtr<VarMaker>(new VarMaker());
@@ -64,8 +66,10 @@ void Analysis2::processCFG(CFG* cfg, bool use_initial_data)
 		/* s_h ← nil */
 		/* status_h ← ENTER */
 	/* for e ∈ entry.outs */
-	for(Block::EdgeIter e(cfg->entry()->outs()); e; e++)
+	 
+	for(Block::EdgeIter e(cfg->entry()->outs()); e(); e++)
 	{
+		
 		/* s_e ← T */
 		LockPtr<States> s_entry(new States());
 		s_entry->push(topState(cfg->entry()));
@@ -75,8 +79,8 @@ void Analysis2::processCFG(CFG* cfg, bool use_initial_data)
 		/* wl ← sink(e) */
 		wl.push((*e)->target()); // only one outs, firstBB.
 	}
-
-	/* while wl ≠ {} do */
+ 	/* while wl ≠ {} do */
+	
 	while(!wl.isEmpty())
 	{
 		/* b ← pop(wl) */
@@ -89,13 +93,13 @@ void Analysis2::processCFG(CFG* cfg, bool use_initial_data)
 				: backIns(b) /* if b ∈ H(G) ∧ status_b ∈ {FIX, ACCEL, LEAVE} */
 			) : allIns(b) /* if b ∉ H(G) */
 		);
-
+ 
 		if(allEdgesHaveTrace(pred)) /* if ∀e ∈ pred, s_e ≠ nil then */
 		{
 			LockPtr<States> s = join(pred); /* s ← |_|e∈pred s_e */
 
-			for(elm::Vector<Edge*>::Iter e(pred); e; e++) /* for e ∈ pred */
-				EDGE_S.remove(e); /* s_e ← nil */
+			for(elm::Vector<Edge*>::Iter e(pred); e(); e++) /* for e ∈ pred */
+				EDGE_S.remove(*e); /* s_e ← nil */
 			
 			bool propagate = true; /* succ ← b.outs */
 			if(LOOP_HEADER(b)) /* if b ∈ H(G) then */
@@ -141,26 +145,48 @@ void Analysis2::processCFG(CFG* cfg, bool use_initial_data)
 			}
 			 
 			I(b, s); // update s (opti)
+			  
+			
 			/* for e ∈ succ \ {EX_h | b ∈ L_h ∧ status_h =/ LEAVE} */
 			const elm::Vector<Edge*> succ(propagate ? outsWithoutUnallowedExits(b) : nullVector<Edge*>());
-			for(elm::Vector<Edge*>::Iter e(succ); e; e++)
-			{
-				/* s_e ← I*[e](s) */
-				EDGE_S(e) = Analysis::I(e, s);
-				for(LoopExitIterator l(*e); l; l++)
-					EDGE_S(e)->finalizeLoop(LH_I(*l), *vm);
 
-				if(BACK_EDGE(e) && loopStatus(e->target()) == LEAVE)
+			 
+
+
+			for(elm::Vector<Edge*>::Iter e(succ); e(); e++)
+			{
+			 
+
+				/* s_e ← I*[e](s) */
+				EDGE_S(*e) = Analysis::I(e, s);
+				
+				 
+				
+				for(LoopExitIterator l(*e); l(); l++)
+					EDGE_S(*e)->finalizeLoop(LH_I(*l), *vm);
+					
+								 
+
+
+				if(BACK_EDGE(*e) && loopStatus(e->target()) == LEAVE)
 					s->printLoopBoundOf(LH_I(e->target()));
 
+		 
+
 				/* ips ← ips ∪ ipcheck(s_e , {(h, status_h ) | b ∈ L_h }) */
-				if(inD_ip(e))
-					ip_stats += ipcheck(*EDGE_S.ref(e), infeasible_paths);
+				if(inD_ip(*e))
+					ip_stats += ipcheck(*EDGE_S.ref(*e), infeasible_paths);
+					
+							 
+
 				/* wl ← wl ∪ {sink(e)} */
 				wl.push(outsAlias(e->sink()));
+							 
+
 			}
 		}
 	}
+ 
 /* end */
 	// Pretty printing
 	if(flags & SHOW_PROGRESS)
@@ -175,11 +201,12 @@ void Analysis2::processCFG(CFG* cfg, bool use_initial_data)
 	vm = vm_backup;
 	// Check all sp are valid SPCanEqual dans src assert_predicate.h line 39
 	//pb cnt MDM to see
-	
+ 
 	//ASSERTP(elm::forall(States::Iter(**CFG_S(cfg)), SPCanEqual(), static_cast<const OperandConst*>(dag->cst(SP))), context.sp << " is definitely not SP+0. " << Dim() << "(" << cfg->name() << ")" << RCol());
 	// Reset SP if it got scratch'd
 	if(flags&ASSUME_IDENTICAL_SP)
 		CFG_S(cfg)->resetSP();
+		 
 }
 
 /**
@@ -187,12 +214,15 @@ void Analysis2::processCFG(CFG* cfg, bool use_initial_data)
  */
 void Analysis2::I(Block* b, LockPtr<States> s)
 {
+	
+	 
+
 	if(flags&SHOW_PROGRESS)
 		progress->onBlock(b);
 	if(b->isBasic())
 	{
 		DBGG(Bold() << "-\tI(b=" << b << ") " << NoBold() << IYel() << "x" << s->count() << RCol() << printFixPointStatus(b))
-		for(States::Iter si(s->states()); si; si++)
+		for(States::Iter si(s->states()); si(); si++)
 			(*s)[si].processBB(b->toBasic(), *vm, flags);
 	}
 	else if(b->isEntry())
@@ -210,8 +240,12 @@ void Analysis2::I(Block* b, LockPtr<States> s)
 		// working on the paths
 		s->onCall(b->toSynth());
 		//m = this->count(), n = ss.count(), new_length = m * n;
+			 
+
 		s->apply(**CFG_S(called_cfg), *vm, true);
+		 
 		s->onReturn(b->toSynth());
+			 
 		if((flags&MERGE) && (flags&MERGE_AFTER_APPLY) && s->count() > state_size_limit)
 			*s = *merge(s, b);
 			

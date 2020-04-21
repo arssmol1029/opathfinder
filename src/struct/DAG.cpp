@@ -35,11 +35,11 @@ DAG::~DAG(void)
 	for(int i = 0; i < tmp_cnt + var_cnt; i++)
 		delete vars[i];
 	delete [] vars;
-	for(cst_map_t::Iterator cst(cst_map); cst; cst++)
+	for(cst_map_t::Iter cst(cst_map); cst(); cst++)
 		delete *cst;
-	for(op_map_t::Iterator op(op_map); op; op++)
+	for(op_map_t::Iter op(op_map); op(); op++)
 		delete *op;
-	for(pred_map_t::Iterator pred(pred_map); pred; pred++)
+	for(pred_map_t::Iter pred(pred_map); pred(); pred++)
 		delete *pred;
 }
 
@@ -171,17 +171,17 @@ io::Output& DAG::print(io::Output& out) const
 {
 	bool first = true;
 	out << "DAG\n\t-> cst:  ";
-	for(cst_map_t::PairIterator i(cst_map); i; i++, first = false)
+	for(cst_map_t::PairIter i(cst_map); i(); i++, first = false)
 		out << (first?"":",  ") << (*i).fst;
 		// for(int i = 0; i < int(sizeof(Constant)); i++)
 		// 	out << io::hex(((unsigned char *)&c)[i]).pad('0').right().width(2) << " ";
 	first = true;
 	out << "\n\t-> op:   ";
-	for(op_map_t::PairIterator i(op_map); i; i++, first = false)
+	for(op_map_t::PairIter i(op_map); i(); i++, first = false)
 		out << (first?"":",  ") << *(*i).snd;
 	first = true;
 	out << "\n\t-> pred: ";
-	for(pred_map_t::PairIterator i(pred_map); i; i++, first = false)
+	for(pred_map_t::PairIter i(pred_map); i(); i++, first = false)
 		out << (first?"":",  ") << *(*i).snd;
 	return out;
 }

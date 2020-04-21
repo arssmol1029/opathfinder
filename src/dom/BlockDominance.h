@@ -30,12 +30,13 @@
 #include <otawa/cfg/features.h>
 #include  <otawa/cfg/CFG.h>
 //#include <otawa/graph/GenGraph.h>
-#include <otawa/sgraph/DiGraph.h>
+#include <otawa/graph/DiGraph.h>
 #include <otawa/prog/WorkSpace.h>
-#include <elm/genstruct/HashTable.h>
-#include <elm/genstruct/SLList.h>
+#include <elm/data/HashMap.h>
+//#include <elm/inhstruct/SLList.h>
+#include <elm/data/List.h>
 using namespace elm;
-using elm::genstruct::SLList;
+//using elm::inhstruct::SLList;
 using otawa::graph::DiGraph;
 using otawa::graph::Vertex;
 using otawa::graph::GenDiGraph;  //remplacer par GenDiGraph
@@ -48,9 +49,10 @@ public:
 	class RPO {
 	public:
 		RPO(DiGraph* g, Vertex * in) { process(g, in); }
-		const elm::genstruct::SLList<Vertex*>& toList() const { return O; }
+		//const elm:: ::SLList<Vertex*>& toList() const { return O; }
+		const  List<Vertex*>& toList() const { return O; }
 		bool ordered(Vertex* a, Vertex* b) const { // test a <= b
-			for(Iterator i(O); i; i++) {
+			for(Iterator i(O); i(); i++) {
 				if(*i == a) return true; // a <= b
 				if(*i == b) return false; // a > b
 			}
@@ -58,11 +60,11 @@ public:
 		}
 		inline bool strictOrdered(Vertex* a, Vertex* b) const { return !ordered(a,b); } // a < b = !(b <= a)
 
-		typedef elm::genstruct::SLList<Vertex*>::Iterator Iterator;
-
+		//typedef elm:: ::SLList<Vertex*>::Iterator Iterator;
+		typedef  List<Vertex*>::Iter Iterator;
 	private:
 		void process(DiGraph *g, Vertex * in);
-		genstruct::SLList<Vertex*> O;
+		List<Vertex*> O;
 	};
 
 	BlockDominance(DiGraph *g, Vertex * in) : rpo(g, in), entry(in) {
@@ -83,7 +85,7 @@ private:
 	inline friend io::Output& operator<<(io::Output& out, const BlockDominance& ed) { return ed.print(out); }
 	
 	RPO rpo;
-	genstruct::HashTable<Vertex*, Vertex*> doms;
+	HashMap<Vertex*, Vertex*> doms;
 	Vertex * entry;
 };
 
@@ -91,7 +93,7 @@ template<class Vertex, class Edge>
 class RPOGen {
 public:
 	RPOGen(GenDiGraph<Vertex, Edge>* g, Vertex* entry) { process(g, entry); }
-	const genstruct::SLList<Vertex*>& toList() const { return O; }
+	const List<Vertex*>& toList() const { return O; }
 	bool ordered(Vertex* a, Vertex* b) const { // test a <= b
 		for(Iterator i(O); i; i++) {
 			if(*i == a) return true; // a <= b
@@ -101,14 +103,14 @@ public:
 	}
 	inline bool strictOrdered(Vertex* a, Vertex* b) const { return !ordered(a,b); } // a < b = !(b <= a)
 
-	typedef typename genstruct::SLList<Vertex*>::Iterator Iterator;
+	typedef typename List<Vertex*>::Iter Iterator;
 
 private:
 	void process(GenDiGraph<Vertex, Edge> *g, Vertex* entry) {
 		/* O ← [] */ // order
 		O.clear();
 		/* S ← [ε] */ // stack
-		genstruct::SLList<Vertex*> S;
+		List<Vertex*> S;
 		S.add(entry);
 		/* D ← { } */ // done
 		elm::Vector<Vertex*> D;
@@ -139,7 +141,7 @@ private:
 			}
 		}
 	}
-	genstruct::SLList<Vertex*> O;
+	 List<Vertex*> O;
 };
 
 template<class Vertex, class Edge>
@@ -216,7 +218,7 @@ private:
 
 	io::Output& print(io::Output& out) const {
 		bool first = true;
-		for(typename genstruct::HashTable<Vertex*, Vertex*>::PairIterator i(doms); i; i++) {
+		for(typename HashMap<Vertex*, Vertex*>::PairIterator i(doms); i; i++) {
 			out << (first?"":",  ") << (*i).fst << ":" << (*i).snd;
 			first = false;
 		}
@@ -225,7 +227,7 @@ private:
 	inline friend io::Output& operator<<(io::Output& out, const BlockDominanceGen& ed) { return ed.print(out); }
 	
 	RPOGen<Vertex, Edge> rpo;
-	genstruct::HashTable<Vertex*, Vertex*> doms;
+	HashMap<Vertex*, Vertex*> doms;
 };
 
 #endif /* BLOCKDOMINANCE_H */

@@ -22,10 +22,9 @@
 #ifndef _COMPOSITOR_H
 #define _COMPOSITOR_H
 
-#include <elm/genstruct/HashTable.h>
+#include <elm/data/HashMap.h>
 #include "analysis_state.h"
-// #include "strarith.h"
-#include "struct/DAG.h"
+ #include "struct/DAG.h"
 #include "struct/local_variables.h"
 #include "struct/operand.h"
 #include "struct/predicate.h"
@@ -33,7 +32,7 @@
 // Compositor: a class for State composition
 class Compositor : public OperandEndoVisitor
 {
-	typedef genstruct::HashTable<Constant, const Operand*, ConstantHash> mem_t;
+	typedef  HashMap<Constant, const Operand*, ConstantHash> mem_t;
 public:
 	Compositor(const Analysis::State& s, bool sp_is_local)
 		: dag(s.getDag()), sp(NULL), lvars(s.getLocalVariables()), mem(s.getMemoryTable())

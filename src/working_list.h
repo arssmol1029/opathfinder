@@ -23,10 +23,12 @@
 #define _WORKING_LIST_H
 
 #include "cfg_features.h"
-
+#include <elm/data/Manager.h>
 #include <elm/data/SortedList.h>
 using elm::SortedList;
-
+ using namespace elm;
+ 
+/* 
 class BlockLoopComparator : public elm::Comparator<Block*>
 {
 public:
@@ -43,20 +45,20 @@ public:
 		if(b1 == b2)
 			return 0; // ==
 		LoopHeaderIter i1(b1), i2(b2);
-		if( (!i1 && !i2) // both at seq level (no loop)
-		 || (i1 && i2 && i1.item() == i2.item()) ) // same inmost loop
+		if( (!i1() && !i2()) // both at seq level (no loop)
+		 || (i1() && i2() && i1.item() == i2.item()) ) // same inmost loop
 			return arbitraryCompare(b1,b2); // ==
-		if(!i1) // then i2, so only i1 at seq level
+		if(!i1()) // then i2, so only i1 at seq level
 			return +1; // >
-		if(!i2) // then i1, so only i2 at seq level
+		if(!i2()) // then i1, so only i2 at seq level
 			return -1; // < 
 
 		// not equal: try to find inclusion
 		Block *inlh1 = *i1, *inlh2 = *i2;
-		for(; i1; i1++)
+		for(; i1(); i1++)
 			if(*i1 == inlh2) // i1=L1-L2-L3-..., i2=L3-... i1 is deeper. here L3=inlh2
 				return -1; // <
-		for(; i2; i2++)
+		for(; i2(); i2++)
 			if(*i2 == inlh1)
 				return +1; // >
 
@@ -66,11 +68,52 @@ public:
 	inline int doCompare(Block* v1, Block* v2) const
 		{ return compare(v1, v2); } // TODO! why do we have to explicit this??? 
 };
-
+*/
 class WorkingList
 {
-	typedef SortedList<Block*, CompareManager<Block*, BlockLoopComparator> > wl_t;
+	
+	class BlockLoopComparator {
+		private:
+
+			static inline int arbitraryCompare(Block* const& b1, Block* const& b2)
+					//{ return b1 > b2 ? +1 : -1; } // this causes determinism problems
+					{
+						return b1->cfg() == b2->cfg()
+							? (b1->index() > b2->index() ? +1 : -1)
+							: (b1->cfg()->index() > b2->cfg()->index() ? +1 : -1);
+					}
+		 public:
+			typedef Block *t;
+			// says < when b1 is at a deeper loop level (so should be read first)
+			inline int doCompare(Block *b1, Block *b2) const {
+				if(b1 == b2)
+					return 0; // ==
+				LoopHeaderIter i1(b1), i2(b2);
+				if( (!i1() && !i2()) // both at seq level (no loop)
+				 || (i1() && i2() && i1.item() == i2.item()) ) // same inmost loop
+					return arbitraryCompare(b1,b2); // ==
+				if(!i1()) // then i2, so only i1 at seq level
+					return +1; // >
+				if(!i2()) // then i1, so only i2 at seq level
+					return -1; // < 
+
+				// not equal: try to find inclusion
+				Block *inlh1 = *i1, *inlh2 = *i2;
+				for(; i1(); i1++)
+					if(*i1 == inlh2) // i1=L1-L2-L3-..., i2=L3-... i1 is deeper. here L3=inlh2
+						return -1; // <
+				for(; i2(); i2++)
+					if(*i2 == inlh1)
+						return +1; // >
+
+				// i1 is not included in i2, i2 is not included in i1. pick an arbitrary order based on block addresses
+				return arbitraryCompare(b1,b2);
+			}
+ 	};
+ 	
+	
 public:
+	typedef SortedList<Block*,  BlockLoopComparator > wl_t;
 	WorkingList() { }
 	inline Block* pop(void) { DBG("popping from " << toString()); Block* b = sl.first(); sl.removeFirst(); return b; }
 	inline void push(Block* b) { if(!sl.contains(b)) sl.add(b); } // WARNING: sortedList seems to remove duplicates!!
@@ -79,7 +122,7 @@ public:
 	elm::String toString(void) const {
 		elm::String rtn = "[";
 		bool first = true;
-		for(wl_t::Iter iter(sl); iter; iter++)
+		for(SortedList<Block*,  BlockLoopComparator > ::Iter iter(sl); iter(); iter++)
 		{
 			if(first) first = false; else
 				rtn = rtn.concat(CString(", "));
@@ -93,7 +136,8 @@ public:
 	friend io::Output& operator<<(io::Output &out, const WorkingList& wl)
 		{ return out << wl.toString(); }
 private:
-	wl_t sl;
+	
+	SortedList<Block*,  BlockLoopComparator >  sl;
 };
 
 #endif

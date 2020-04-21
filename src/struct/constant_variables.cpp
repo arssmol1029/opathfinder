@@ -118,13 +118,13 @@ bool ConstantVariables::invalidateTempVars()
 }
 
 /**
- * @fn void ConstantVariables::merge(const SLList<ConstantVariables>& cvl);
+ * @fn void ConstantVariables::merge(const List<ConstantVariables>& cvl);
  * This uses the current ConstantVariables and changes it to the result of the merge of it with the cvl list parameter
  */
 // TODO: we can improve this a lot
-void ConstantVariables::merge(const SLList<ConstantVariables>& cvl)
+void ConstantVariables::merge(const List<ConstantVariables>& cvl)
 {
-	for(SLList<ConstantVariables>::Iterator iter(cvl); iter; iter++)
+	for(List<ConstantVariables>::PrecIter iter(cvl); iter(); iter++)
 	{
 		const ConstantVariables& cv = *iter;
 		ASSERTP(_max_tempvars == cv._max_tempvars && _max_registers == cv._max_registers, "ConstantVariables::merge: format does not match")
@@ -138,15 +138,16 @@ void ConstantVariables::merge(const SLList<ConstantVariables>& cvl)
 	// manage labels
 	for(short i = 0; i < _max_tempvars; i++)
 		if(tempvars[i])
-			tempvars[i] = LabelledValue(tempvars[i].val(), Set<Edge*>::null, true); // it is important to mark them as updated so they can be labelled
+			tempvars[i] = LabelledValue(tempvars[i].val(),  Set<Edge*>()/*Set<Edge*>::null*/, true); // it is important to mark them as updated so they can be labelled TO SEE
+			
 	for(short i = 0; i < _max_registers; i++)
 		if(registers[i])
-			registers[i] = LabelledValue(registers[i].val(), Set<Edge*>::null, true);
+			registers[i] = LabelledValue(registers[i].val(), Set<Edge*>()/*Set<Edge*>::null MDM ???*/, true);
 }
 
-SLList<LabelledPredicate> ConstantVariables::toPredicates(DAG& dag) const
+List<LabelledPredicate> ConstantVariables::toPredicates(DAG& dag) const
 {
-	SLList<LabelledPredicate> l;
+	List<LabelledPredicate> l;
 	// all tempvars should be gone when toPredicates() is used, but we still handle them in case the method is used during the BB analysis
 	for(int i = _max_tempvars-1; i >= 0; i--)
 	{

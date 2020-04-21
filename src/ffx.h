@@ -46,9 +46,9 @@ private:
 	void printInfeasiblePath(io::Output& FFXFile, const DetailedPath& ip);
 	void writeGraph(io::Output& GFile, const elm::Vector<DetailedPath>& ips);
 	bool checkPathValidity(const DetailedPath& ip, bool critical) const;
-	static bool lastIsCaller(SLList<ffx_tag_t> open_tags);
-	inline bool edgeAfter(SLList<DetailedPath::FlowInfo>::Iterator iter) const
-		{ for(; iter; iter++) if(iter->isEdge()) return true; return false; }
+	static bool lastIsCaller(List<ffx_tag_t> open_tags);
+	inline bool edgeAfter(List<DetailedPath::FlowInfo>::Iter iter) const
+		{ for(; iter(); iter++) if(iter->isEdge()) return true; return false; }
 	void printInfeasiblePathOldNomenclature(io::Output& FFXFile, const DetailedPath& ip);
 
 	bool nextElementisCall(const DetailedPath::Iterator& iter, CFG* cfg);

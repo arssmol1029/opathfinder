@@ -23,7 +23,8 @@
 #define _OPERAND_H
 
 //#include <otawa/cfg/Edge.h>
-#include <elm/genstruct/SLList.h>
+//#include <elm/inhstruct/SLList.h>
+#include <elm/data/List.h>
  
 #include <elm/io/Output.h>
 #include <elm/util/BitVector.h>
@@ -33,8 +34,8 @@
 #include "var_collector.h"
 
 using otawa::Edge;
-using elm::genstruct::SLList;
- 
+//using elm::inhstruct::SLList;
+using namespace elm; 
 
 enum arithoperator_t
 {
@@ -172,7 +173,8 @@ public:
 	private:
 		void check();
 
-		SLList<const Operand*> q;
+		//SLList<const Operand*> q;
+		List<const Operand*> q;
 		const int flags;
 	};
 private:

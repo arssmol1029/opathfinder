@@ -1,7 +1,7 @@
 compiler.driver = 'gcc'
 compiler.c_compiler = false
 compiler.cxx_compiler = false
-otawa.value = true
+otawa.value = false
 cvc4.value = true
 cvc4.include_path = false
 z3.value = true

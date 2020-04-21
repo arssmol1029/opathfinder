@@ -54,7 +54,7 @@ void VarMaker::import(const VarMaker& vm)
 	// first off, increase the virtual space
 	start += n;
 	// now, scale the by +n
-	for(tops_t::Iter i(tops); i; i++)
+	for(tops_t::Iter i(tops); i(); i++)
 		tops[i]->scale(+n);
 }
 

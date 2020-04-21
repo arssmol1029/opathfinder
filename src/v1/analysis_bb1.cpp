@@ -735,7 +735,7 @@ Option<OperandMem> Analysis::State::getOperandMem(const OperandVar& var, Path& l
 // TODO: maybe we should improve this to handle affine equations ("[SP-12] -1 = 0" etc...)
 Option<Constant> Analysis::State::findConstantValueOfMemCell(const OperandMem& mem, Path &labels)
 {
-	for(PredIterator piter(*this); piter; piter++)
+	for(PredIterator piter(*this); piter(); piter++)
 	{
 		const Predicate& p = piter.pred();
 		if(p.opr() != CONDOPR_EQ)
@@ -767,7 +767,7 @@ Option<Constant> Analysis::State::findConstantValueOfMemCell(const OperandMem& m
  */
 Option<t::int32> Analysis::State::findStackRelativeValueOfVar(const OperandVar& var, Path &labels)
 {
-	for(PredIterator piter(*this); piter; piter++)
+	for(PredIterator piter(*this); piter(); piter++)
 	{
 		if(piter.pred().opr() != CONDOPR_EQ)
 			continue;
@@ -804,7 +804,7 @@ bool Analysis::State::findValueOfCompVar(const OperandVar& var, Operand const*& 
 {
 	// We only explore the local generated_preds. This seems reasonable since we should be able to find this predicate in the local BB
 	// BUT this does not exempt us from looking for labels because these predicates can be themselves associated to predicates of previous BBs
-	for(SLList<LabelledPredicate>::Iterator iter(generated_preds); iter; iter++)
+	for(List<LabelledPredicate>::Iter iter(generated_preds); iter(); iter++)
 	{
 		const Predicate& p = iter->pred();
 		if(p.opr() == CONDOPR_EQ) // operator is =
@@ -842,63 +842,4 @@ bool Analysis::State::findValueOfCompVar(const OperandVar& var, Operand const*& 
 	return false; // No matches found
 }
 
-// generic function on works
-// TODO: documentation
-/*bool Analysis::State::invalidate(const Operand& var, bool invalidate_constant_info)
-{
-	bool rtn = false;
-
-	// try and identify a value for ?3 (look for a ?3 = X predicate)
-	for(PredIterator piter(*this); piter; piter++)
-	{
-		const Predicate &p = piter.pred();
-		if(p.opr() == CONDOPR_EQ)
-		{
-			const int left_involves_var = p.leftOperand().involvesOperand(var);
-			const int right_involves_var = p.rightOperand().involvesOperand(var);
-			if(left_involves_var == 1 && right_involves_var == 0) // var is in left operand
-			{
-				if(p.leftOperand() == var) // left operand is exactly var (that is, predicate is "var = ???")
-				{
-					const Operand* expr = p.right(); // backup the "???" expr
-					removePredicate(piter); // remove current predicate
-					replaceOperand(var, *expr); // [??? / var]
-					DBG(color::IPur() << DBG_SEPARATOR << color::IYel() << " - " << Predicate(CONDOPR_EQ, &var, expr))
-					rtn = true;
-					break; // stop and move on
-				}
-			}
-			else if(left_involves_var == 0 && right_involves_var == 1) // var is in right operand
-			{
-				if(p.rightOperand() == var) // right operand is exactly var (that is, predicate is "??? = var")
-				{
-					const Operand* expr = p.left(); // backup the "???" expr
-					removePredicate(piter); // remove current predicate
-					replaceOperand(var, *expr); // [??? / var]
-					DBG(color::IPur() << DBG_SEPARATOR << color::IYel() << " - " << Predicate(CONDOPR_EQ, expr, &var))
-					rtn = true;
-					break; // stop and move on
-				}
-			}
-		}
-	}
-
-	if(!rtn) // no X expression has been found to match ?3 = X, thus we have to remove every occurrence of ?3
-	{
-		for(PredIterator piter(*this); piter; )
-		{
-			if(piter.pred().involvesOperand(var))
-			{
-				DBG(color::IPur() << DBG_SEPARATOR << color::IYel() << " - " << *piter)
-				removePredicate(piter);
-				rtn = true;
-			}
-			else piter++;
-		}
-	}
-
-	if(invalidate_constant_info)
-		constants.invalidateOperand(var);
-	return rtn;
-}*/
-
+ 

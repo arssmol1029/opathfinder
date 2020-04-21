@@ -28,8 +28,7 @@
 
 using namespace otawa;
 using namespace elm::avl;
-// using namespace elm::genstruct;
-
+ 
 // LabelledPredicate class
 class LabelledPredicate {
 public:

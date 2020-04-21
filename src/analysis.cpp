@@ -165,20 +165,7 @@ const elm::Vector<DetailedPath>& Analysis::run(CFG *cfg)
 	return infeasible_paths;
 }
 
-/*
- * @fn void Analysis::debugProgress(int block_id, bool enable_smt) const;
- * Print progress of analysis
- */
-/*void Analysis::debugProgress(int block_id, bool enable_smt) const
-{
-	if(dbg_verbose >= DBG_VERBOSE_RESULTS_ONLY && (dbg_flags&DBG_PROGRESS))
-	{
-		static int processed_bbs = 0;
-		if(enable_smt)
-			++processed_bbs; // only increase processed_bbs when we are in a state where we are no longer looking for a fixpoint
-		cout << "[" << processed_bbs*100/bb_count << "%] Processed Block #" << block_id << " of " << bb_count << "        " << endl << "\e[1A";
-	}
-}*/
+ 
 
 Block* Analysis::outsAlias(Block* b) const
 {
@@ -235,7 +222,7 @@ Block* Analysis::insAlias(Block* b) const
 elm::Vector<Edge*> Analysis::allIns(Block* h) const
 {
 	elm::Vector<Edge*> rtn(4);
-	for(Block::EdgeIter i(insAlias(h)->ins()); i; i++)
+	for(Block::EdgeIter i(insAlias(h)->ins()); i(); i++)
 		rtn.push(*i);
 	
 	if(dbg_verbose < DBG_VERBOSE_RESULTS_ONLY) cout << endl;
@@ -252,7 +239,7 @@ elm::Vector<Edge*> Analysis::allIns(Block* h) const
 elm::Vector<Edge*> Analysis::backIns(Block* h) const
 {
 	elm::Vector<Edge*> rtn(4);
-	for(Block::EdgeIter i(insAlias(h)->ins()); i; i++)
+	for(Block::EdgeIter i(insAlias(h)->ins()); i(); i++)
 		if(BACK_EDGE(*i))
 			rtn.push(*i);
 	
@@ -270,7 +257,7 @@ elm::Vector<Edge*> Analysis::backIns(Block* h) const
 elm::Vector<Edge*> Analysis::nonBackIns(Block* h) const
 {
 	elm::Vector<Edge*> rtn(4);
-	for(Block::EdgeIter i(insAlias(h)->ins()); i; i++)
+	for(Block::EdgeIter i(insAlias(h)->ins()); i(); i++)
 		if(!BACK_EDGE(*i))
 			rtn.push(*i);
 	
@@ -287,9 +274,9 @@ elm::Vector<Edge*> Analysis::nonBackIns(Block* h) const
 bool Analysis::isAllowedExit(Edge* exit_edge)
 {
 	Block* outer_lh = LOOP_EXIT_EDGE(exit_edge);
-	for(LoopHeaderIter lh(exit_edge->source()); lh; lh++)
+	for(LoopHeaderIter lh(exit_edge->source()); lh(); lh++)
 	{
-		if(loopStatus(lh) != LEAVE)
+		if(loopStatus(*lh) != LEAVE)
 			return false;
 		if(lh.item() == outer_lh) // stop here
 			break;	
@@ -310,13 +297,13 @@ elm::Vector<Edge*> Analysis::outsWithoutUnallowedExits(Block* b)
 	if(b->isExit())
 		return nullVector<Edge*>();
 	elm::Vector<Edge*> rtn(4);
-	for(Block::EdgeIter i(b->outs()); i; i++)
+	for(Block::EdgeIter i(b->outs()); i(); i++)
 		if(! LOOP_EXIT_EDGE.exists(*i) || isAllowedExit(*i))
 			rtn.push(*i);
 	ASSERTP(rtn, "outsWithoutUnallowedExits found no outs!")
 	if(dbg_verbose < DBG_VERBOSE_RESULTS_ONLY)
 	{
-		for(elm::Vector<Edge*>::Iter i(rtn); i; i++)
+		for(elm::Vector<Edge*>::Iter i(rtn); i(); i++)
 #ifndef NO_UTF8
 			DBGG(color::Bold() << "\t\t└▶" << color::RCol() << i->target())
 #else
@@ -335,7 +322,7 @@ elm::Vector<Edge*> Analysis::outsWithoutUnallowedExits(Block* b)
 String Analysis::printFixPointStatus(Block* b)
 {
 	String rtn = "[";
-	for(LoopHeaderIter i(b); i; i++)
+	for(LoopHeaderIter i(b); i(); i++)
 	{
 		switch(loopStatus(*i))
 		{
@@ -365,7 +352,7 @@ String Analysis::printFixPointStatus(Block* b)
 */
 bool Analysis::isSubPath(const OrderedPath& included_path, const Path& path_set) 
 {
-	for(Path::Iterator iter(path_set); iter; iter++)
+	for(Path::Iter iter(path_set); iter(); iter++)
 		if(!included_path.contains(*iter))
 			return false;
 	return true;
@@ -386,7 +373,7 @@ elm::String Analysis::pathToString(const Path& path)
 	{
 		elm::String str;
 		bool first = true;
-		for(Analysis::Path::Iterator iter(path); iter; iter++)
+		for(Analysis::Path::Iter iter(path); iter(); iter++)
 		{
 			if(first)
 				first = false;
@@ -410,7 +397,7 @@ elm::String Analysis::pathToString(const OrderedPath& path)
 	elm::String str;
 	bool first = true;
 	int lastid = 0; // -Wmaybe-uninitialized
-	for(OrderedPath::Iterator iter(path); iter; iter++)
+	for(OrderedPath::Iter iter(path); iter(); iter++)
 	{
 		ASSERTP(first || (*iter)->source()->index() == lastid, "OrderedPath previous target and current source do not match! ex: 1->2, 2->4, 3->5");
 		if(first)
@@ -440,6 +427,7 @@ elm::String Analysis::pathToString(const OrderedPath& path)
  */
 void Analysis::printResults(int exec_time_ms, int real_time_ms) const
 {
+ 
 	if(dbg_verbose == DBG_VERBOSE_NONE)
 		return;
 	const int ipcount = infeasible_paths.count();
@@ -475,7 +463,7 @@ void Analysis::printResults(int exec_time_ms, int real_time_ms) const
 		if(ipcount > 0)
 		{
 			int sum_path_lengths = 0, squaredsum_path_lengths = 0, one_edges = 0;
-			for(elm::Vector<DetailedPath>::Iter iter(infeasible_paths); iter; iter++)
+			for(elm::Vector<DetailedPath>::Iter iter(infeasible_paths); iter(); iter++)
 			{
 				one_edges += iter->countEdges() == 1;
 				sum_path_lengths += iter->countEdges();
@@ -496,6 +484,7 @@ void Analysis::printResults(int exec_time_ms, int real_time_ms) const
 		std::cout << "[use V1 to get loop stats]" << endl;
 #endif
 	}
+	 
 }
 
 /**
@@ -504,7 +493,7 @@ void Analysis::printResults(int exec_time_ms, int real_time_ms) const
 void Analysis::printInfeasiblePaths() const
 {
 	if(dbg_flags&DBG_RESULT_IPS)
-		for(elm::Vector<DetailedPath>::Iter iter(infeasible_paths); iter; iter++)
+		for(elm::Vector<DetailedPath>::Iter iter(infeasible_paths); iter(); iter++)
 		{
 			CFG* f = (*iter).function();
 			cout << "    * " << (f ? _ << f << ":" : elm::String()) << "[" << *iter << "]" << endl;
@@ -520,7 +509,7 @@ void Analysis::printInfeasiblePaths() const
 int Analysis::countIPsOf(CFG* cfg) const
 {
 	int rtn = 0;
-	for(elm::Vector<DetailedPath>::Iter iter(infeasible_paths); iter; iter++)
+	for(elm::Vector<DetailedPath>::Iter iter(infeasible_paths); iter(); iter++)
 		if((*iter).function() == cfg)
 			rtn++;
 	return rtn;
@@ -543,10 +532,11 @@ Option<Edge*> Analysis::f_postdom(GlobalDominance* gdom, Edge* e1, Edge* e2)
 	return elm::none;
 }
 
-int Analysis::simplifyUsingDominance(Option<Edge*> (*f)(GlobalDominance* gdom, Edge* e1, Edge* e2))
+int Analysis::simplifyUsingDominance(Option<Edge*> (*f)(GlobalDominance* gdom, Edge* e1, Edge* e2))// TO SEE MDM
 {
+	 
 	int changed_count = 0;
-	for(elm::Vector<DetailedPath>::Iter dpiter(infeasible_paths); dpiter; dpiter++)
+	for(elm::Vector<DetailedPath>::Iter dpiter(infeasible_paths); dpiter(); dpiter++)
 	{
 		DetailedPath& dp = infeasible_paths.get(dpiter);
 		DBG(dp << "...")
@@ -555,7 +545,7 @@ int Analysis::simplifyUsingDominance(Option<Edge*> (*f)(GlobalDominance* gdom, E
 		{
 			changed = false;
 			elm::Option<DetailedPath::FlowInfo> prev = elm::none;
-			for(DetailedPath::Iterator i(dp); i; i++)
+			for(DetailedPath::Iterator i(dp); i(); i++)
 			{
 				if(i->isEdge())
 				{
@@ -565,6 +555,7 @@ int Analysis::simplifyUsingDominance(Option<Edge*> (*f)(GlobalDominance* gdom, E
 							dp.remove(edge_to_remove); // search and destroy
 							changed = true;
 							hasChanged = true;
+							//cout <<"simplifyUsingDominance to see \n";
 							break;
 						}
 					prev = elm::some(*i);
@@ -577,6 +568,7 @@ int Analysis::simplifyUsingDominance(Option<Edge*> (*f)(GlobalDominance* gdom, E
 			changed_count++;
 		}
 	}
+	 
 	return changed_count;
 }
 
@@ -587,6 +579,7 @@ int Analysis::simplifyUsingDominance(Option<Edge*> (*f)(GlobalDominance* gdom, E
  */
 int Analysis::removeDuplicateIPs()
 {
+ 
 	const int n = infeasible_paths.count();
 	if(!n) // no infeasible paths
 		return 0;
@@ -606,6 +599,7 @@ int Analysis::removeDuplicateIPs()
 			v.push(infeasible_paths[i]);
 	if(k != n) // some elements have been removed
 		infeasible_paths = v;
+		 
 	return k - n;
 }
 
@@ -616,6 +610,7 @@ int Analysis::removeDuplicateIPs()
  */
 void Analysis::postProcessResults(CFG *cfg)
 {
+	 
 	if(! (flags&POST_PROCESSING))
 		return;
 	DBG(color::On_IGre() << "post-processing..." << color::RCol())
@@ -634,6 +629,7 @@ void Analysis::postProcessResults(CFG *cfg)
 	DBGG("Post-dominance: minimized " << count << " infeasible paths.")
 	count = removeDuplicateIPs();
 	DBGG("Removed " << count << " duplicate infeasible paths.")
+	 
 }
 
 /**
@@ -642,11 +638,12 @@ void Analysis::postProcessResults(CFG *cfg)
  */
 // template<template< class _ > class C>
 void Analysis::purgeBottomStates(States& sc) const
-{
-	for(States::Iter i(sc); i; )
+{ 
+	for(States::Iter i(sc); i(); )
 	{
-		if(i.item().isBottom())
+		if(i.item().isBottom()){ //cout <<"purgeBottomStates\n";
 			sc.remove(i);
+		}
 		else i++;
 	}
 }

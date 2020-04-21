@@ -36,7 +36,7 @@ public:
 	SMTJob(int flags) : flags(flags) { }
 
 	void run() {
-		for(data_t::Iter iter(data); iter; iter++) {
+		for(data_t::Iter iter(data); iter(); iter++) {
 			SMT smt(flags);
 			const Analysis::State* s = (*iter).fst;
 			data[iter].snd = smt.seekInfeasiblePaths(*s); // TODO! make it work with v2

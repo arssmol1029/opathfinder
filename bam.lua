@@ -36,7 +36,7 @@ end
 
 -- Settings
 settings = NewSettings()
-otawa_config = "/home/mdm/otawa2dist/INSTALL_DIR/bin/otawa-config"
+otawa_config = "/home/mdm/otawa2/INSTALL_DIR/bin/otawa-config"
 
 if config.Wall.value then
 	settings.cc.flags:Add("-Wall")

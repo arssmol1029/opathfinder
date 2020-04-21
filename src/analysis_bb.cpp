@@ -48,14 +48,16 @@ using namespace otawa::sem;
  */
 void Analysis::State::processBB(const BasicBlock *bb, VarMaker& vm, int flags)
 {
+	
+	 
 	DBG("Processing " << (otawa::Block*)bb << " (" << bb->address() << ") of path " << dumpPath())
-	SLList<LabelledPredicate> generated_preds_before_condition;
+	List<LabelledPredicate> generated_preds_before_condition;
 	generated_preds.clear();
 	generated_preds_taken.clear();
-	
+	 
 	short inst_id = 0;
 	// parse assembly instructions
-	for(BasicBlock::InstIter insts(bb); insts; insts++, inst_id++)
+	for(BasicBlock::InstIter insts(bb); insts(); insts++, inst_id++)
 	{
 		//DBG(color::BIPur() << *insts)
 		DBG(color::Pur() << *insts)
@@ -66,8 +68,10 @@ void Analysis::State::processBB(const BasicBlock *bb, VarMaker& vm, int flags)
 		PathIter seminsts;
 		SemanticParser semp(*this, vm);
 		// parse semantical instructions
-		for(seminsts.start(*insts); seminsts; seminsts++)
-		{
+		 
+
+		for(seminsts.start(*insts); seminsts(); seminsts++)
+		{ 
 			DBG(color::IPur() << *seminsts)
 			
 			if(seminsts.isCond()) // IF
@@ -76,6 +80,7 @@ void Analysis::State::processBB(const BasicBlock *bb, VarMaker& vm, int flags)
 				DBG(color::IBlu() << "(Parsing taken path)")
 				last_condition = *seminsts; // save this for later
 			}
+		 
 			if(seminsts.pathEnd()) // CONT
 			{ 	// dumping the current generated_preds into the previous_paths_preds list
 				invalidateTempVars(); // do the end-of-instruction tempvar invalidation first
@@ -83,21 +88,31 @@ void Analysis::State::processBB(const BasicBlock *bb, VarMaker& vm, int flags)
 				generated_preds_taken = generated_preds;
 				generated_preds = generated_preds_before_condition;
 			}
-			if((flags & VERSION) == 1)
-				processSemInst1(seminsts, last_condition);
-			else if(semp.process(seminsts) != 0)
-			{
-				wipeMemory(vm);
-				setMemoryInitPoint(bb, inst_id);
+			 
+
+			if((flags & VERSION) == 1){ 
+				processSemInst1(*seminsts, last_condition);
 			}
-		}
+			else 
+			{ 
+				if(semp.process(seminsts) != 0)
+				{ 
+					wipeMemory(vm); 
+					setMemoryInitPoint(bb, inst_id); 
+				}
+			}
+		 
+		} 
 		// all temporary variables are freed at the end of any assembly instruction, so invalidate them
 		invalidateTempVars();
 	}
+ 
 	if( !((flags&VERSION) == 1) && (flags&CLAMP_PREDICATE_SIZE) )
 		clampPredicates(vm);
 	// if(! (dbg_flags & DBG_DETERMINISTIC))
 	// 	DBG("dag:" << *dag)
+	
+ 
 	if(dbg_verbose == DBG_VERBOSE_ALL)
 	{
 		if(generated_preds_taken)
@@ -112,8 +127,12 @@ void Analysis::State::processBB(const BasicBlock *bb, VarMaker& vm, int flags)
 		DBG("Constants updated: " << constants.printChanges()) // TODO!! check that a mess doesn't happen with constants being updated by both taken and not taken path
 #endif
 	}
+	 
+
 	DBG(dumpEverything());
 	ASSERTP(!(flags & SP_CRITICAL) || lvars(context->sp).isConstant(), "SP value was lost: " << lvars(context->sp) << ", aborting");
+		 
+
 }
 
 /**
@@ -159,13 +178,16 @@ LabelledPredicate Analysis::State::makeLabelledPredicate(condoperator_t opr, con
 // warning: if successful, removes a predicate
 bool Analysis::State::tryToKeepVar(const OperandVar& var)//, const Predicate*& removed_predicate)
 {
-	// removed_predicate = NULL;
-	// try and identify a value for ?3 (look for a ?3 = X predicate)
-	for(PredIterator piter(*this); piter; piter++)
-	{
+ 	// try and identify a value for ?3 (look for a ?3 = X predicate)
+	 
+	 
+	
+	for(PredIterator piter(*this); piter(); piter++)
+	{  
 		const Predicate &p = piter.pred();
+		 
 		if(p.opr() == CONDOPR_EQ)
-		{
+		{   
 			const int left_involves_var = p.leftOperand().involvesVariable(var);
 			const int right_involves_var = p.rightOperand().involvesVariable(var);
 			if(left_involves_var == 1 && right_involves_var == 0) // var is in left operand
@@ -173,49 +195,66 @@ bool Analysis::State::tryToKeepVar(const OperandVar& var)//, const Predicate*& r
 				if(p.leftOperand() == var) // left operand is exactly var (that is, predicate is "var = ???")
 				{
 					const Operand* expr = p.right(); // backup the "???" expr
-					// removed_predicate = &p;
-					removePredicate(piter); // remove current predicate
+ 					removePredicate(piter); // remove current predicate Analysis::State::tryToKeepVar SEE MDM
 					replaceVar(var, expr); // [??? / var]
 					DBG(color::IPur() << DBG_SEPARATOR << color::IYel() << " - " << Predicate(CONDOPR_EQ, &var, expr))
 					return true;
 				}
 			}
 			else if(left_involves_var == 0 && right_involves_var == 1) // var is in right operand
-			{
+			{ 
 				if(p.rightOperand() == var) // right operand is exactly var (that is, predicate is "??? = var")
-				{
+				{ 
 					const Operand* expr = p.left(); // backup the "???" expr
-					// removed_predicate = &p;
-					removePredicate(piter); // remove current predicate
-					replaceVar(var, expr); // [??? / var]
+					 
+ 					removePredicate(piter); // remove current predicate Analysis::State::tryToKeepVar SEE MDM
+					replaceVar(var, expr); // [??? / var] 
+
 					DBG(color::IPur() << DBG_SEPARATOR << color::IYel() << " - " << Predicate(CONDOPR_EQ, expr, &var))
 					return true;
 				}
 			}
 		}
 	}
+ 
 	return false;
 }
 
 // returns true if a variable has been invalidated
 bool Analysis::State::invalidateVar(const OperandVar& var, bool invalidate_constant_info)
 {
-	// const Predicate* removed_predicate; // throw this away
-	bool rtn = tryToKeepVar(var);//, removed_predicate);
+ 
+  	bool rtn = tryToKeepVar(var);//, removed_predicate);
+  	 
 	if(!rtn) // no X expression has been found to match ?3 = X, thus we have to remove every occurrence of ?3
 	{
-		for(PredIterator piter(*this); piter; )
-		{
-			if(piter.pred().involvesVariable(var))
+		PredIterator prev(*this);PredIterator pprev(*this);
+		bool first = true;
+		bool hasInvalid = true;
+ 		while(hasInvalid)
+ 		{
+			hasInvalid=false;
+			for(PredIterator piter=first ? (*this) : prev; piter()&&!hasInvalid; )
 			{
-				DBG(color::IPur() << DBG_SEPARATOR << color::IYel() << " - " << *piter)
-				removePredicate(piter);
-				rtn = true;
+			 
+				if(piter.pred().involvesVariable(var))
+				{
+					 hasInvalid = true;
+					DBG(color::IPur() << DBG_SEPARATOR << color::IYel() << " - " << *piter)
+					removePredicate(piter);//SEE MDM
+ 					rtn = true;
+					 
+				}
+				else{
+					
+				 prev = piter;
+				 first = false;
+				 piter++;
+				}
 			}
-			else piter++;
 		}
 	}
-
+ 
 #ifdef V1
 	if(invalidate_constant_info)
 		constants.invalidate(var);
@@ -244,21 +283,37 @@ bool Analysis::State::invalidateMem(const OperandVar& var)
 bool Analysis::State::invalidateMem(const OperandMem& addr)
 {
 	//return invalidate(addr); // TODO! why was this here?
+	 
 	Path labels;
 	if(Option<Constant> maybe_val = findConstantValueOfMemCell(addr, labels))
 		return replaceMem(addr, dag->cst(*maybe_val), labels); // try to keep the info
 	bool rtn = false;
-	for(PredIterator piter(*this); piter; )
-	{
-		if(piter.pred().involvesMemoryCell(addr))
-		{
-			DBG(color::IPur() << DBG_SEPARATOR << color::IYel() << " - " << *piter)
-			removePredicate(piter);
-			rtn = true;
+	bool hasInvalid = true;
+	PredIterator pred(*this);
+ 	bool first = true;
+ 			
+ 	while(hasInvalid){
+		hasInvalid=false;
+		for(PredIterator piter=first ? (*this) : pred; piter()&&!hasInvalid; )
+		{ 
+			if(piter.pred().involvesMemoryCell(addr))
+			{
+				hasInvalid = true;
+				DBG(color::IPur() << DBG_SEPARATOR << color::IYel() << " - " << *piter)
+				removePredicate(piter);//SEE MDM
+				//cout<<" Analysis::State::invalidateMem\n"; //to change
+				rtn = true;
+ 				 
+				 
+			}
+			else{
+				 pred = piter;
+				 first = false;
+				 piter++;
+			}
 		}
-		else piter++;
 	}
-	return rtn;
+ 	return rtn;
 }
 
 /**
@@ -272,60 +327,112 @@ bool Analysis::State::invalidateTempVars()
 	rtn |= constants.invalidateTempVars();
 #endif
 	lvars.resetTempVars();
-
-	// First step: try and replace everything we can
+	List<LabelledPredicate>::PrecIter prev(generated_preds);
+	bool first = true;
+	// First step: try and replace everything we can  MDM ???
 	do {
 		loop = false;
-		for(SLList<LabelledPredicate>::Iterator iter(generated_preds); iter; iter++)
+ 		bool hasInvalid = true;
+		while(hasInvalid)
 		{
-			if(iter->pred().countTempVars())
+			hasInvalid = false;
+			for(List<LabelledPredicate>::PrecIter iter = first ? (generated_preds): prev; iter()&&!hasInvalid ; )
 			{
-				OperandVar temp_var(0);
-				Operand const* expr = NULL;
-				if(iter->pred().getIsolatedTempVar(temp_var, expr)) // returns false if several tempvars
+			//	cout <<"remove predicate\n";
+				if(iter->pred().countTempVars())
 				{
-					// try to keep the info
-					rtn |= replaceTempVar(temp_var, expr);
-					//*then remove the predicate
-					DBG(color::IYel() << "- " << iter->pred())
-					generated_preds.remove(iter);
-					loop = true;
-					break;
+					OperandVar temp_var(0);
+					Operand const* expr = NULL;
+					if(iter->pred().getIsolatedTempVar(temp_var, expr)) // returns false if several tempvars
+					{
+						// try to keep the info
+						rtn |= replaceTempVar(temp_var, expr);
+						//*then remove the predicate
+						DBG(color::IYel() << "- " << iter->pred())
+						generated_preds.remove(iter);//SEE MDM 
+						loop = true;
+						hasInvalid=true;
+						//break;
+					}
+					else{
+						prev = iter;
+						first = false;
+						iter++;
+					}
+				}
+				else{
+						prev = iter;
+						first = false;
+						iter++;
 				}
 			}
 		}
+		
 	} while(loop);
+ 	
 	
 	// Second step: remove everything that is left and still contains a tempvar
-	for(SLList<LabelledPredicate>::Iterator iter(generated_preds); iter; )
-	{
-		if(iter->pred().countTempVars())
-		{	// remove the predicate
-			DBG(color::IYel() << "- " << iter->pred())
-			generated_preds.remove(iter);
-			continue;
+	
+	
+	bool hasInvalid = true;
+	List<LabelledPredicate>::PrecIter  previous(generated_preds);
+  	first = true;
+	while(hasInvalid){
+ 		hasInvalid = false;	 
+	 
+	
+		for(List<LabelledPredicate>::PrecIter iter=first ? (generated_preds):previous; iter()&&!hasInvalid; )
+		{
+			if(iter->pred().countTempVars())
+			{	//cout<<" remove the predicate\n";
+				DBG(color::IYel() << "- " << iter->pred())
+				generated_preds.remove(iter);//SEE MDM
+				hasInvalid = true;
+			}
+			else {
+				previous = iter;
+				first = false;
+				iter++;
+			}
 		}
-		iter++;
+	
 	}
+	
+	//cout<<" remove the predicate second end\n";
 	return rtn;
 }
 
 int Analysis::State::invalidateStackBelow(const Constant& stack_limit)
 {
 	int count = 0;
+	 
 	ASSERT(stack_limit.isRelative());
 	// do not try to replace everything unlike invalidateTempVars - the point is to get rid of useless obsolete data
 	// wait what... no we sometimes have A = B and B >= 5, gotta keep A >= 5 if B is irrelevant
-	for(PredIterator piter(*this); piter; piter++) //)
-	{
-		if(piter.pred().involvesStackBelow(stack_limit))
-		// while(const Option<Constant>& addr_involved = piter.pred().involvesStackBelow(stack_limit))
-		{
-			removePredicate(piter);
-			count++;
-			continue;
-		}
+	bool hasInvalid = true;
+	PredIterator prev(*this);
+ 	bool first = true;
+ 	
+	while(hasInvalid){
+ 		hasInvalid = false;	 
+		for(PredIterator piter=first ? (*this) : prev; piter()&&!hasInvalid ; )
 		
+		//for(PredIterator piter(*this); piter(); piter++) //)
+		{ 
+			if(piter.pred().involvesStackBelow(stack_limit))
+			{
+				removePredicate(piter);//SEE MDM
+				count++;
+				hasInvalid = true;
+				//cout <<"invalidateStackBelow\n";
+			}	
+			else{
+				prev = piter;
+				first = false;
+				piter++;
+			} 
+			
+		}
 	}
 	DBG(color::IYel() << "- " << count << " predicates")
 	return count;
@@ -335,27 +442,47 @@ int Analysis::State::invalidateStackBelow(const Constant& stack_limit)
 bool Analysis::State::replaceVar(const OperandVar& var, const Operand* expr)
 {
 	bool rtn = false;
-	for(PredIterator piter(*this); piter; )
-	{
-		if(piter.pred().involvesVariable(var))
-		{
-			Predicate p = piter.pred();
-			String prev_str = _ << piter.pred();
-			if(p.update(*dag, dag->var(var), expr)) // something updated
-			{
-				if(rtn == false) // first time
+	 
+	
+	
+	bool hasInvalid = true;
+	PredIterator prev(*this);
+ 	bool first = true;
+ 	
+	while(hasInvalid){
+ 		hasInvalid = false;	 
+	 
+	
+		for(PredIterator piter=first ? (*this) : prev; piter()&&!hasInvalid ; )
+		{ 
+			if(piter.pred().involvesVariable(var))
+			{ 
+				Predicate p = piter.pred();
+				String prev_str = _ << piter.pred();
+				if(p.update(*dag, dag->var(var), expr)) // something updated
 				{
-					DBG(color::IBlu() << "[" << *expr << " / " << var << "]")
-					rtn = true;
+					 
+					if(rtn == false) // first time
+					{
+						DBG(color::IBlu() << "[" << *expr << " / " << var << "]")
+						rtn = true;
+					}
+					DBG(color::IBlu() << DBG_SEPARATOR " " << color::Cya()  << "- " << prev_str)
+					DBG(color::IBlu() << DBG_SEPARATOR " " << color::ICya() << "+ " << p)
+					setPredicate(piter, LabelledPredicate(p, piter.labels()));
+					 
+					movePredicateToGenerated(piter); // this does piter++
+					hasInvalid = true;
+				 
+				 
 				}
-				DBG(color::IBlu() << DBG_SEPARATOR " " << color::Cya()  << "- " << prev_str)
-				DBG(color::IBlu() << DBG_SEPARATOR " " << color::ICya() << "+ " << p)
-				setPredicate(piter, LabelledPredicate(p, piter.labels()));
-				movePredicateToGenerated(piter); // this does piter++
-				continue;
 			}
+			else{
+				 prev = piter;
+				 first = false;
+				 piter++;
+			} 
 		}
-		piter++;
 	}
 	return rtn;
 }
@@ -373,7 +500,7 @@ bool Analysis::State::replaceVar(const OperandVar& var, const Operand* expr)
 bool Analysis::State::replaceTempVar(const OperandVar& temp_var, const Operand* expr)
 {
 	bool rtn = false;
-	for(SLList<LabelledPredicate>::Iterator iter(generated_preds); iter; iter++)
+	for(List<LabelledPredicate>::Iter iter(generated_preds); iter(); iter++)
 	{
 		if(iter->pred().involvesVariable(temp_var))
 		{
@@ -404,55 +531,89 @@ bool Analysis::State::replaceMem(const OperandMem& opdm, const Operand* expr, co
 {
 	bool rtn = false;
 	elm::String prev_str;
-	for(SLList<LabelledPredicate>::MutableIterator iter(generated_preds); iter; )
-	{
-		if(dbg_verbose == DBG_VERBOSE_ALL)
-			prev_str = _ << iter.item().pred();
-		if(iter.item().updatePred(*dag, dag->mem(opdm), expr))
+		
+	bool hasInvalid = true;
+	List<LabelledPredicate>::PrecIter prev(generated_preds);
+ 	bool first = true;
+ 	
+	while(hasInvalid){
+ 		hasInvalid = false;	 
+		for(List<LabelledPredicate>::PrecIter  iter=first ? (generated_preds) : prev; iter()&&!hasInvalid ; )						
+		//for(List<LabelledPredicate>::PrecIter iter(generated_preds); iter(); )
 		{
-			iter.item().addLabels(labels);
-			if(rtn == false) // first time
+			if(dbg_verbose == DBG_VERBOSE_ALL)
+				prev_str = _ << iter.item().pred();
+			//if(iter.item().updatePred(*dag, dag->mem(opdm), expr))
+			if(generated_preds.at(iter).updatePred(*dag, dag->mem(opdm), expr))
 			{
-				DBG(color::IBlu() << "[" << *expr << " / " << opdm << "]")
+				//iter.item().addLabels(labels);
+				generated_preds.at(iter).addLabels(labels);
+				if(rtn == false) // first time
+				{
+					DBG(color::IBlu() << "[" << *expr << " / " << opdm << "]")
+					rtn = true;
+				}
 				rtn = true;
-			}
-			rtn = true;
-			DBG(color::IBlu() << DBG_SEPARATOR " " << color::Cya()  << "- " << prev_str)
-			if(iter.item().pred().isIdent())
-			{
-				DBG(color::IBlu() << DBG_SEPARATOR " " << color::ICya() << "  (not adding identity)")				
-				generated_preds.remove(iter);
-			}
-			else 
-			{
-				DBG(color::IBlu() << DBG_SEPARATOR " " << color::ICya() << "+ " << iter.item())
-				iter++;
-			}
-		}
-		else iter++;
-	}
-	for(SLList<LabelledPredicate>::MutableIterator iter(labelled_preds); iter; )
-	{
-		if(dbg_verbose == DBG_VERBOSE_ALL)
-			prev_str = _ << iter.item();
-		if(iter.item().updatePred(*dag, dag->mem(opdm), expr))
-		{
-			iter.item().addLabels(labels);
-			if(rtn == false) // first time
-			{
-				DBG(color::IBlu() << "[" << *expr << " / " << opdm << "]")
-				rtn = true;
-			}
-			rtn = true;
-			if(!iter.item().pred().isIdent())
-			{
 				DBG(color::IBlu() << DBG_SEPARATOR " " << color::Cya()  << "- " << prev_str)
-				DBG(color::IBlu() << DBG_SEPARATOR " " << color::ICya() << "+ " << iter.item())
-				generated_preds += iter.item(); // move to generated preds
+				if(iter.item().pred().isIdent())
+				{
+					DBG(color::IBlu() << DBG_SEPARATOR " " << color::ICya() << "  (not adding identity)")				
+					generated_preds.remove(iter);//SEE MDM
+				    hasInvalid = true;	
+ 				}
+				else 
+				{
+					DBG(color::IBlu() << DBG_SEPARATOR " " << color::ICya() << "+ " << iter.item())
+					prev = iter;
+					first = false;
+					iter++;
+				}
 			}
-			labelled_preds.remove(iter);
+			else{
+				prev = iter;
+				first = false;
+				iter++;
+			} 
 		}
-		else iter++;
+		
+	}
+	 
+	
+	hasInvalid = true;
+	List<LabelledPredicate>::PrecIter previous(labelled_preds);
+ 	first = true;
+ 	
+	while(hasInvalid){
+ 		hasInvalid = false;	 
+		for(List<LabelledPredicate>::PrecIter  iter=first ? (labelled_preds) : previous; iter()&&!hasInvalid ; )
+ 		{
+			if(dbg_verbose == DBG_VERBOSE_ALL)
+				prev_str = _ << iter.item();
+			if(generated_preds.at(iter).updatePred(*dag, dag->mem(opdm), expr))
+			{
+				  
+				generated_preds.at(iter).addLabels(labels);
+				if(rtn == false) // first time
+				{
+					DBG(color::IBlu() << "[" << *expr << " / " << opdm << "]")
+					rtn = true;
+				}
+				rtn = true;
+				if(!iter.item().pred().isIdent())
+				{
+					DBG(color::IBlu() << DBG_SEPARATOR " " << color::Cya()  << "- " << prev_str)
+					DBG(color::IBlu() << DBG_SEPARATOR " " << color::ICya() << "+ " << iter.item())
+					generated_preds += iter.item(); // move to generated preds
+				}
+ 				labelled_preds.remove(iter);//SEE MDM
+				hasInvalid = true;
+			}
+			else{
+				previous = iter;
+				first = false;
+				iter++;
+			} 
+		}
 	}
 	return rtn;
 }
@@ -483,7 +644,7 @@ bool Analysis::State::update(const OperandVar& opd_to_update, const Operand* opd
 #	endif
 	
 	bool rtn = false;
-	for(PredIterator piter(*this); piter; piter++)
+	for(PredIterator piter(*this); piter(); piter++)
 	{
 		if(piter.pred().involvesOperand(opd_to_update))
 		{
@@ -510,18 +671,32 @@ bool Analysis::State::update(const OperandVar& opd_to_update, const Operand* opd
  */
 bool Analysis::State::invalidateAllMemory()
 {
+	 
 	bool rtn = false;
-	for(PredIterator piter(*this); piter; )
-	{
-		if(piter.pred().involvesMemory())
-		{
-			DBG(color::IPur() << DBG_SEPARATOR << color::IYel() << " - " << *piter)
-			removePredicate(piter);
-			rtn = true;
+	
+	bool hasInvalid = true;
+	PredIterator prev(*this);
+ 	bool first = true;
+ 			
+	while (hasInvalid){
+		hasInvalid = false;
+		for(PredIterator piter=first ? (*this) : prev; piter()&&!hasInvalid; )
+		{ 
+			if(piter.pred().involvesMemory())
+			{
+				hasInvalid = true;
+				DBG(color::IPur() << DBG_SEPARATOR << color::IYel() << " - " << *piter)
+				removePredicate(piter);//SEE MDM
+ 				rtn = true;
+			}
+			else{
+				 prev = piter;
+				 first = false;
+				piter++;
+			}
 		}
-		else
-			piter++;
 	}
+	 
 	return rtn;
 }
 

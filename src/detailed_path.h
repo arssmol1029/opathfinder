@@ -21,8 +21,7 @@
  
 #ifndef _INFEASIBLE_PATH_H
 #define _INFEASIBLE_PATH_H
-
-// #include <elm/genstruct/SLList.h> 
+ 
  
 #include <elm/string/String.h>
 #include <otawa/cfg/CFG.h>
@@ -32,8 +31,9 @@
 #include "cfg_features.h"
 #include "debug.h"
 
-using elm::genstruct::SLList;
-//using elm::genstruct::Vector;
+ 
+
+using namespace elm; 
 using otawa::Edge;
 using otawa::Block;
 using otawa::BasicBlock;
@@ -44,6 +44,7 @@ class DetailedPath
 public:
 	class FlowInfo;
 	class Iterator;
+	class PrecIterator;
 
 	DetailedPath(CFG* f = NULL);
 	DetailedPath(BasicBlock* bb); // initializes with LEn and CALL from context of b
@@ -53,15 +54,23 @@ public:
 	
 	// SLList methods
 	inline void clear() { _path.clear(); }
-	void addBefore (const Iterator &pos, const FlowInfo &value);
+	void addBefore (  PrecIterator &pos, const FlowInfo &value);
+	//void addBefore (const SLList<DetailedPath::FlowInfo>::Iterator &pos, const FlowInfo &value);//MDM change first param type
 
-	void addBefore (const SLList<DetailedPath::FlowInfo>::Iterator &pos, const FlowInfo &value);//MDM change first param type
+
+ 
+	void addBefore (  List<DetailedPath::FlowInfo>::PrecIter &pos, const FlowInfo &value);//MDM change first param type
 	void addLast(Edge* e);
 	inline void addLast(const FlowInfo& fi) { _path.addLast(fi); }
 	inline bool contains(const FlowInfo &fi) const { return _path.contains(fi); }
-	inline SLList<FlowInfo>::Iterator find(const FlowInfo &fi) const { return _path.find(fi); }
+	//inline SLList<FlowInfo>::Iterator find(const FlowInfo &fi) const { return _path.find(fi); }
+	inline List<FlowInfo>::Iter find(const FlowInfo &fi) const { return _path.find(fi); }
+
 	inline void remove(Edge* e) { _path.remove(FlowInfo(e)); }
-	inline void remove(Iterator &iter) { _path.remove(iter); }
+	inline void remove(PrecIterator &iter) { _path.remove(iter); }//MDM add 2020
+	//TODO IMPORTANT
+	
+	//inline void remove(Iterator &iter) { _path.remove(iter); }
 	// inline void remove(Iterator &iter) { _path.remove(iter.getFlowInfoIter()); }
 	inline void removeLast() { _path.removeLast(); }
 	
@@ -83,9 +92,13 @@ public:
 	Edge* lastEdge() const;
 	Option<Block*> lastBlock() const;
 	int countEdges() const;
-	SLList<Edge*> toOrderedPath() const;
+	//SLList<Edge*> toOrderedPath() const;
+	List<Edge*> toOrderedPath() const;
+
 	elm::String toString(bool colored = true) const;
-	inline /*const*/ SLList<FlowInfo>& path() /*const*/ { return _path; }
+	//inline /*const*/ SLList<FlowInfo>& path() /*const*/ { return _path; }
+		inline /*const*/ List<FlowInfo>& path() /*const*/ { return _path; }
+
 	inline CFG* function() const { return fun; }
 	inline bool operator==(const DetailedPath& dp) const { return _path == dp._path && fun == dp.fun; }
 	inline const DetailedPath* operator->(void) const { return this; }
@@ -160,9 +173,7 @@ public:
 
 	private:
 		// this is the only method of this class that doesn't assume we are positionned on a "valid state" (that is, done || dpath_iter->isEdge())
-		void goToNextEdge() {
-			
-			//cout << "goToNextEdge 1\n";
+		void goToNextEdge() { 
 			while(!dpath_iter.ended())
 			{
 				if((*dpath_iter).isEdge())
@@ -170,18 +181,30 @@ public:
 				dpath_iter++;
 			}
 			done = true; // only non-edges
-			//cout << "done 1\n";
+			 
 		}
+ 
+		List<FlowInfo>::Iter dpath_iter;
 
-		SLList<FlowInfo>::Iterator dpath_iter;
 		bool done;
 	}; // EdgeIterator class
 
 	// Iterator class
-	class Iterator: public SLList<FlowInfo>::Iterator {
+	/*class Iterator: public SLList<FlowInfo>::Iterator {
 	public:
 		inline Iterator(const DetailedPath& dpath) : SLList<FlowInfo>::Iterator(dpath._path) {  }
+	};*/
+	class Iterator: public List<FlowInfo>::Iter {
+	public:
+		inline Iterator( const DetailedPath& dpath) : List<FlowInfo>::Iter(dpath._path) {  }
 	};
+	class PrecIterator: public List<FlowInfo>::PrecIter {
+	public:
+		inline PrecIterator(  DetailedPath& dpath) : List<FlowInfo>::PrecIter(dpath._path) {  }
+	};
+	
+	
+	
 
 	void removeCallsAtEndOfPath();
 private:
@@ -189,7 +212,9 @@ private:
 	void removeAntagonists();
 	io::Output& print(io::Output& out) const;
 
-	SLList<FlowInfo> _path;
+	//SLList<FlowInfo> _path;
+	List<FlowInfo> _path;
+
 	CFG* fun;
 }; // DetailedPath class
 

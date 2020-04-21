@@ -75,7 +75,7 @@ void Analysis::State::appendEdge(Edge* e)
 	// add edge to the end of the path
 	this->path.addLast(e);
 	// we now need to label the correct list of predicates
-	SLList<LabelledPredicate> &relevant_preds = (isConditional(e->source()) && e->isTaken())
+	List<LabelledPredicate> &relevant_preds = (isConditional(e->source()) && e->isTaken())
 		? generated_preds_taken // conditional TAKEN
 		: generated_preds; // non-conditional, NOT TAKEN
 	labelled_preds += labelPredicateList(relevant_preds, e); // label our list of predicates with the current edge then append it
@@ -112,7 +112,7 @@ void Analysis::State::movePredicateToGenerated(PredIterator &iter)
 	else if(iter.state == PredIterator::LABELLED_PREDS)
 	{
 		generated_preds += *iter;
-		labelled_preds.remove(iter.lp_iter);
+		labelled_preds.remove(*(iter.lp_iter));//SEE MDM 
 		iter.updateState();
 	}
 	else ASSERTP(false, "Analysis::movePredicateToGenerated(): unhandled iter.state!")
@@ -120,19 +120,21 @@ void Analysis::State::movePredicateToGenerated(PredIterator &iter)
 
 void Analysis::State::removePredicate(PredIterator &iter)
 {
+	 
 	ASSERT(!iter.ended());
 	if(iter.state == PredIterator::GENERATED_PREDS)
-		generated_preds.remove(iter.gp_iter);
+		generated_preds.remove(*(iter.gp_iter));//SEE MDM 
 	else if(iter.state == PredIterator::LABELLED_PREDS)
-		labelled_preds.remove(iter.lp_iter);
+		labelled_preds.remove(*(iter.lp_iter));//SEE MDM 
 	else ASSERTP(false, "Analysis::removePredicate(): unhandled iter.state!")
-	iter.updateState();
+ 	iter.updateState();
+	 
 }
 
-SLList<LabelledPredicate> Analysis::State::labelPredicateList(const SLList<LabelledPredicate>& pred_list, Edge* label)
+List<LabelledPredicate> Analysis::State::labelPredicateList(const List<LabelledPredicate>& pred_list, Edge* label)
 {
-	SLList<LabelledPredicate> rtn;
-	for(SLList<LabelledPredicate>::Iterator iter(pred_list); iter; iter++)
+	List<LabelledPredicate> rtn;
+	for(List<LabelledPredicate>::Iter iter(pred_list); iter(); iter++)
 	{
 		LabelledPredicate lp(*iter);
 		lp.addLabel(label);
@@ -185,14 +187,14 @@ void Analysis::State::apply(const State& s, VarMaker& vm, bool local_sp, bool cl
 	DBG("f = " << *this << ", g = " << s)
 	// goal is lv = g o f
 	LocalVariables lv(lvars); // we need some temporary to handle cases like [r0 -> r1, r1 -> r0]
-	for(LocalVariables::Iter i(s.lvars); i; i++)
+	for(LocalVariables::Iter i(s.lvars); i(); i++)
 	{
-		if(s.lvars[i] != NULL) // g[i] was modified
+		if(s.lvars[*i] != NULL) // g[i] was modified
 		{
-			ELM_DBGV(1, "\tf°g(" << *i << ") = " << "f(" << *s.lvars[i] << ") = ")
-			lv[i] = s.lvars[i]->accept(cc); // needs more info from f...
+			ELM_DBGV(1, "\tf°g(" << *i << ") = " << "f(" << s.lvars[*i] << ") = ")
+			lv[*i] = s.lvars[*i]->accept(cc); // needs more info from f...
 			if(dbg_verbose == DBG_VERBOSE_ALL)
-				cout << *lv[i] << endl;
+				cout << *lv[*i] << endl;
 		}
 		// else // g[i] is identity
 	}
@@ -203,7 +205,7 @@ void Analysis::State::apply(const State& s, VarMaker& vm, bool local_sp, bool cl
 	// ASSERTP(lvars[context->sp], "weird... should always be set") // this happens when we lose SP within a loop
 	{
 		const bool check_wipe_memory = s.memid.b != NULL || !lvars[context->sp] || !lvars[context->sp]->isAConst();
-		ASSERT(check_wipe_memory == wipe_memory) // TODO remove
+		ASSERT(check_wipe_memory == wipe_memory) // TODO efface
 	}
 
 	// ASSERTP(!(sp_was_lost && lvars[context->sp]->isConstant()), "more simplifications required: " << *lvars[context->sp])
@@ -224,7 +226,7 @@ void Analysis::State::apply(const State& s, VarMaker& vm, bool local_sp, bool cl
 	else
 	{
 		mem_t m(this->mem); // save local mem
-		for(mem_t::PairIterator ni(s.mem); ni; ni++)
+		for(mem_t::PairIter ni(s.mem); ni(); ni++)
 		{
 			ELM_DBGV(1, "\tf°g([" << (*ni).fst << "]) = ")
 			Constant k = (*ni).fst;
@@ -248,14 +250,14 @@ void Analysis::State::apply(const State& s, VarMaker& vm, bool local_sp, bool cl
 	if(clear_path)
 		this->path.clear();
  	this->path.apply(s.getDetailedPath());
-	//cout<<"apply de analysis_state detailled pathh 2"<<s.getDetailedPath()<<endl;
+	//cout<<"apply de analysis_state detailled pathh 2 end"<<s.getDetailedPath()<<endl;
 }
 
 void Analysis::State::applyPredicates(const State& s, OperandEndoVisitor& cc, bool wipe_memory)
 {
 	// update their predicates then add them to us
 	// be careful about multiplying per negative numbers? or not actually. I think it's a simple substitution
-	for(SLList<LabelledPredicate>::Iterator pi(s.labelled_preds); pi; pi++)
+	for(List<LabelledPredicate>::Iter pi(s.labelled_preds); pi(); pi++)
 	{
 		Predicate p = pi->pred();
 		if(wipe_memory && p.involvesMemory())
@@ -276,16 +278,16 @@ void Analysis::State::applyPredicates(const State& s, OperandEndoVisitor& cc, bo
  */
 void Analysis::State::prepareFixPoint()
 {
-	for(LocalVariables::Iter i(lvars); i; i++)
-		if(lvars[i] && !lvars[i]->isAConst())
-			lvars[i] = NULL; // here, the "Top" is the state at the beginning of the loop iteration
+	for(LocalVariables::Iter i(lvars); i(); i++)
+		if(lvars[*i] && !lvars[*i]->isAConst())
+			lvars[*i] = NULL; // here, the "Top" is the state at the beginning of the loop iteration
 	
 	elm::Vector<Constant> todel;
-	for(mem_t::PairIterator iter(mem); iter; iter++)
+	for(mem_t::PairIter iter(mem); iter(); iter++)
 		if(! (*iter).snd->isAConst())
 			todel.push((*iter).fst);
-	for(elm::Vector<Constant>::Iter i(todel); i; i++)
-		mem.remove(todel[i]);
+	for(elm::Vector<Constant>::Iter i(todel); i(); i++)
+		mem.remove(todel[i]);//SEE MDM
 }
 
 /******* widening ********/
@@ -318,16 +320,16 @@ void Analysis::State::widening(const Operand* n)
 	{	// TODO!! should include the memory in that loop too
 		fixpoint = true;
 		DBGG(color::IBlu() << "widening, wprogress = " << wprogress)
-		for(LocalVariables::Iter i(lvars); i; i++)
+		for(LocalVariables::Iter i(lvars); i(); i++)
 		{
 			if(!wprogress[*i])
 			{
-				if(lvars[i]) // i was modified
+				if(lvars[*i]) // i was modified
 				{
-					if(Option<const Operand*> xn = widen(lvars[i], *i, n, wprogress, widenor))
+					if(Option<const Operand*> xn = widen(lvars[*i], *i, n, wprogress, widenor))
 					{
 						DBG("\tgot " << **xn)
-						lvars[i] = *xn;
+						lvars[*i] = *xn;
 						wprogress.setVar(*i); // set a flag that says we have accel'd i
 						if(*xn != Top)
 							fixpoint = false; // a Top wouldn't help handle more predicates
@@ -343,7 +345,7 @@ void Analysis::State::widening(const Operand* n)
 				}
 			}
 		}
-		for(mem_t::PairIterator i(mem); i; i++)
+		for(mem_t::PairIter i(mem); i(); i++)
 		{
 			OperandMem opdm((*i).fst);
 			if(!wprogress[opdm])
@@ -361,7 +363,7 @@ void Analysis::State::widening(const Operand* n)
 	} while(!fixpoint);
 
 	// now set to Top all those that could not be replaced
-	for(LocalVariables::Iter i(lvars); i; i++)
+	for(LocalVariables::Iter i(lvars); i(); i++)
 	{
 		if(!wprogress[*i])
 		{
@@ -369,8 +371,8 @@ void Analysis::State::widening(const Operand* n)
 			lvars[*i] = Top;
 		}
 	}
-	SLList<Constant> scratchs;
-	for(mem_t::PairIterator i(mem); i; i++)
+	List<Constant> scratchs;
+	for(mem_t::PairIter i(mem); i(); i++)
 	{
 		if(!wprogress[*i])
 		{
@@ -379,7 +381,7 @@ void Analysis::State::widening(const Operand* n)
 			scratchs += (*i).fst;
 		}
 	}
-	for(SLList<Constant>::Iterator i(scratchs); i; i++)
+	for(List<Constant>::Iter i (scratchs); i(); i++)
 		mem[*i] = Top;
 
 	DBGG(Blu() << "Widening done, resulting in: " << this->dumpEverything())
@@ -410,7 +412,7 @@ Option<const Operand*> Analysis::State::widen(const Operand* x, const Operand& x
 		bool ready = true; // checks if all dependencies have been cleared
 		int x0_count = 0;
 		const int nocst_noarith = 0xffff-(1<<CST)-(1<<ARITH);
-		for(Operand::Iter j(x, nocst_noarith); j && ready; j++) // this should iter on everything but CST and ARITH
+		for(Operand::Iter j(x, nocst_noarith); j() && ready; j++) // this should iter on everything but CST and ARITH
 		{
 			switch(j->kind())
 			{
@@ -477,8 +479,10 @@ void Analysis::State::finalizeLoop(OperandIter* n, VarMaker& vm)
 	n->finalize();
 }
 
-
+ 
 void Analysis::State::merge(  const State & siter){
+	//cout<<" merge state\n";
+ 
 		 bool wipe_memory = false;
 		// mem = mem ∩ siters->mem  mem = ss->first().mem
  
@@ -487,25 +491,54 @@ void Analysis::State::merge(  const State & siter){
 			wipe_memory = true;
 		else
 		{
-			//const mem_t& smem = siter->mem;
-			for(mem_t::PairIterator i(mem); i; i++)
+		 
+			Vector < Constant > labelList;
+	 	
+			for(mem_t::PairIter i(mem); i(); i++)
 			{
-				if((*i).snd != siter.mem.get((*i).fst, NULL)) // for each (k, v) in mem, if smem[k] != v, invalidate mem[k]
-					mem[i] = Top;
+				if((*i).snd != siter.mem.get((*i).fst, NULL)){ // for each (k, v) in mem, if smem[k] != v, invalidate mem[k]{
+				 labelList.add ((*i).fst);	 
+				}	 
 			}
-			for(mem_t::PairIterator i(siter.mem); i; i++)
+			 	
+			for(mem_t::PairIter i(siter.mem); i(); i++)
 				if((*i).snd != mem.get((*i).fst, NULL)) // for each (k, v) in smem, if mem[k] != v, invalidate mem[k]
-					mem[i] = Top;
+					labelList.add ((*i).fst);
+					
+			for(Vector<Constant>::Iter i(labelList); i(); i++)		
+					mem.put(*i,Top);
+					
+					
+ 
+			
+		  
+	 
+			 			//cout<<" merge state for mem end\n";
+
 		}
+		
+		//cout<<" merge state\n";
+		
+		
 #ifdef V1
 		cvl += (*siter).constants; // constants.merge(...) uses the info from "constants" so it's useless to add it at the first iteration
 #endif
 		// for each element of labelled_preds, we make sure it is in *siter
-		for(SLList<LabelledPredicate>::Iterator iter(labelled_preds); iter; )
+		
+//cout<<" merge state for each label\n";		 
+		
+     bool hasRemove = true;		
+	 List<LabelledPredicate>::Iter  prev  (labelled_preds);
+ 	 bool first = true;
+	 while (hasRemove)
+	{	
+		
+		hasRemove = false;		 
+		for(List<LabelledPredicate>::Iter iter=first ? (labelled_preds):prev; iter()&&!hasRemove; )
 		{
 			// do not use 'if(s.labelled_preds.contains(*iter))' as we want to use Predicate::operator== and not LabelledPredicate::operator==
 			bool contains = false;
-			for(SLList<LabelledPredicate>::Iterator subiter(siter.labelled_preds); subiter; subiter++)
+			for(List<LabelledPredicate>::Iter subiter(siter.labelled_preds); subiter()&&!contains; subiter++)
 			{
 				if((*subiter).pred() == iter->pred())
 				{
@@ -514,11 +547,23 @@ void Analysis::State::merge(  const State & siter){
 					break;
 				}
 			}
-			if(contains)
-				iter++;
-			else
-				labelled_preds.remove(iter);
+			if(contains){
+				 prev = iter;
+				 first = false;
+				 iter++;
+			}
+			else {
+				hasRemove = true;	 
+				labelled_preds.remove(*iter);//SEE MDM
+			}
 		}	
+		
+					
+
+		
+	} 
+//cout<<" merge state for each label end\n";		 
+
 }
 
 
@@ -528,6 +573,7 @@ void Analysis::State::merge(  const State & siter){
  */ 
 void Analysis::State::merge(const States& ss, Block* b, VarMaker& vm)
 {
+ 
 	ASSERTP(!ss.isEmpty(), "merging an empty list of states..."); // maybe just leave the state empty
 	DBGG("-\tmerging from " << ss.count() << " state(s).")
 
@@ -538,7 +584,7 @@ void Analysis::State::merge(const States& ss, Block* b, VarMaker& vm)
 	generated_preds_taken.clear();
 	labelled_preds.clear();
 #ifdef V1
-	SLList<ConstantVariables> cvl;
+	List<ConstantVariables> cvl;
 	constants = ss.first().constants;
 #endif
 	lvars = ss.first().lvars;
@@ -549,66 +595,45 @@ void Analysis::State::merge(const States& ss, Block* b, VarMaker& vm)
 	// int i = 0;
 	// intialize to first element
 	// copy firstElement.labelled_preds into labelled_preds with empty labels
-	for(SLList<LabelledPredicate>::Iterator iter(ss.first().labelled_preds); iter; iter++)
-		labelled_preds += LabelledPredicate(iter->pred(), Path::null);
+	for(List<LabelledPredicate>::Iter iter(ss.first().labelled_preds); iter(); iter++)
+		labelled_preds += LabelledPredicate(iter->pred(),/* Path::null*/Set<Edge*>());
 	bool first = true;
-	for(States::Iter siter(ss); siter; siter++)
+		DBGG("-\tmerging from " << ss.count() << " state(s).")
+	for(States::Iter siter(ss); siter(); siter++)
 	{
+		
 		if(first) // the first element is s itself, it's useless to merge s with s
 		{
-			first = false;
+			
+			first = false;//	DBGG("-\tmerging from first" << ss.count() << " state(s).")
 			continue;
 		}
+		//DBGG("-\tmerging from " << *siter << " state(s).")
 
 		// lvars = lvars ∩ siters->lvars
-		lvars.merge(siter->lvars);
-		
-		const State &ns =siter;
-		 
+ 		lvars.merge(siter->lvars);
+ 		
+		const State &ns =*siter;
+		 //	DBGG("-\tmerge before merge nd "  )
 		// mem = mem ∩ siters->mem
 		merge(  ns);
+				 //	DBGG("-\tmerge after")
+
 		
 		 
-		/*if(wipe_memory || siter->memid.b != this->memid.b)
-			wipe_memory = true;
-		else
-		{
-			const mem_t& smem = siter->mem;
-			for(mem_t::PairIterator i(mem); i; i++)
-			{
-				if((*i).snd != smem.get((*i).fst, NULL)) // for each (k, v) in mem, if smem[k] != v, invalidate mem[k]
-					mem[i] = Top;
-			}
-			for(mem_t::PairIterator i(smem); i; i++)
-				if((*i).snd != mem.get((*i).fst, NULL)) // for each (k, v) in smem, if mem[k] != v, invalidate mem[k]
-					mem[i] = Top;
-		}
-#ifdef V1
-		cvl += (*siter).constants; // constants.merge(...) uses the info from "constants" so it's useless to add it at the first iteration
-#endif
-		// for each element of labelled_preds, we make sure it is in *siter
-		for(SLList<LabelledPredicate>::Iterator iter(labelled_preds); iter; )
-		{
-			// do not use 'if(s.labelled_preds.contains(*iter))' as we want to use Predicate::operator== and not LabelledPredicate::operator==
-			bool contains = false;
-			for(SLList<LabelledPredicate>::Iterator subiter((*siter).labelled_preds); subiter; subiter++)
-			{
-				if((*subiter).pred() == iter->pred())
-				{
-					contains = true;
-					break;
-				}
-			}
-			if(contains)
-				iter++;
-			else
-				labelled_preds.remove(iter);
-		}*/
 	}
+			 	//DBGG("-\tmerge after loop")
+
+  
+
 
 #ifdef V1
+//cout<< "merge v1 merge constants\n";
 	this->constants.merge(cvl);
+//	cout<< "merge v1 merge constants\n";
+
 #endif
+  
 	// this->path.merge(stateListToPathVector(sc)); // merge paths as well while keeping some flow info and shrink that in this->path
 	this->path.clear();
 	this->path.fromContext(b);
@@ -620,12 +645,15 @@ void Analysis::State::merge(const States& ss, Block* b, VarMaker& vm)
 		else
 			setMemoryInitPoint(b, 0); // this isn't in the case of an optional merge that wipes memory
 	}
+//cout<< "merge end\n";
+	 
 }
 
 
 LoopBound Analysis::State::getLoopBound(const Operand* oi) const
 {
-	for(PredIterator pi(*this); pi; pi++)
+	 
+	for(PredIterator pi(*this); pi(); pi++)
 		if(pi->involvesOperand(oi) == 1)
 		{
 			const Predicate& p = pi->pred();
@@ -659,12 +687,13 @@ LoopBound Analysis::State::getLoopBound(const Operand* oi) const
 
 void Analysis::State::collectTops(VarCollector& vc) const
 {
-	for(LocalVariables::Iter i(lvars); i; i++)
-		if(lvars[i])
-			lvars[i]->collectTops(vc);
-	for(mem_t::Iterator i(mem); i; i++)
+	 
+	for(LocalVariables::Iter i(lvars); i(); i++)
+		if(lvars[*i])
+			lvars[*i]->collectTops(vc);
+	for(mem_t::Iter i(mem); i(); i++)
 		i->collectTops(vc);
-	for(PredIterator pi(*this); pi; pi++)
+	for(PredIterator pi(*this); pi(); pi++)
 		pi->collectTops(vc);
 }
 
@@ -673,15 +702,30 @@ void Analysis::State::collectTops(VarCollector& vc) const
  */
 void Analysis::State::removeTautologies(void)
 {
-	for(LocalVariables::Iter i(lvars); i; i++)
-		if(lvars[i] && *lvars[i] == *i)
-			lvars[i] = NULL;
-	for(PredIterator piter(*this); piter; )
-	{
-		if(piter->pred().isTautology() || piter->pred().involvesOperand(*Top))
-			removePredicate(piter);
-		else
-			piter++;
+	
+ 	for(LocalVariables::Iter i(lvars); i(); i++)
+		if(lvars[*i] && *lvars[*i] == *i)
+			lvars[*i] = NULL;
+			
+	int hasToto = true;
+	 
+	 PredIterator prev  (*this);
+ 	 bool first = true;
+	 
+	while (hasToto){	
+		hasToto=false;	
+		for(PredIterator piter = first ?(*this):prev; piter()&& !hasToto; )
+		{
+			if(piter->pred().isTautology() || piter->pred().involvesOperand(*Top)){
+				hasToto = true;
+				removePredicate(piter);//SEE MDM
+			}
+			else{
+				prev = piter;
+				first = false;
+				piter++;
+			}
+		}
 	}
 }
 
@@ -696,7 +740,7 @@ Analysis::State Analysis::topState(otawa::Block* entry) const
 
 void Analysis::State::initializeWithDFA()
 {
-	for(dfa::State::MemIter mi(context->dfa_state); mi; mi++)
+	for(dfa::State::MemIter mi(context->dfa_state); mi(); mi++)
 	{
 		const dfa::MemCell& mc = *mi;
 		if(mc.value().isConst())
@@ -708,11 +752,11 @@ void Analysis::State::initializeWithDFA()
 elm::String Analysis::State::dumpMem() const
 {
 	SortedList<MemCell> meml;
-	for(mem_t::PairIterator i(mem); i; i++)
+	for(mem_t::PairIter i(mem); i(); i++)
 		meml.add(MemCell((*i).fst, (*i).snd));
 
 	elm::String rtn = _ << memid << ", [" << endl;
-	for(SortedList<MemCell>::Iter i(meml); i; i++)
+	for(SortedList<MemCell>::Iter i(meml); i(); i++)
 		rtn = _ << rtn << "        [" << StringFormat(_ << (*i).addr << "]").width(8) << "| " << *(*i).val << endl;
 	return rtn << "]";
 }
@@ -754,10 +798,10 @@ bool Analysis::State::equiv(const Analysis::State& s) const
 		return false;
 	// if(this->labelled_preds.count() != s.labelled_preds.count()) // This doesn't work because we sometimes add true values at each iteration
 	// 	return false;
-	for(SLList<LabelledPredicate>::Iterator self_iter(this->labelled_preds); self_iter; self_iter++)
+	for(List<LabelledPredicate>::Iter self_iter(this->labelled_preds); self_iter(); self_iter++)
 	{
 		bool contains = false;
-		for(SLList<LabelledPredicate>::Iterator s_iter(s.labelled_preds); s_iter; s_iter++)
+		for(List<LabelledPredicate>::Iter s_iter(s.labelled_preds); s_iter(); s_iter++)
 		{
 			if(self_iter->pred() == s_iter->pred())
 			{
@@ -779,13 +823,32 @@ bool Analysis::State::equiv(const Analysis::State& s) const
  */
 void Analysis::State::removeConstantPredicates()
 {
-	for(PredIterator piter(*this); piter; )
-	{
-		if(piter.pred().isConstant())
-		{
-			DBG(color::IPur() << DBG_SEPARATOR << color::IYel() << " - " << *piter)
-			removePredicate(piter);
-		}
-		else piter++;
+ 	
+	 
+	
+	bool hasInvalid = true;
+	PredIterator prev(*this);
+ 	bool first = true;
+ 	
+	while(hasInvalid){
+ 			hasInvalid = false;	 
+				for(PredIterator piter=first ? (*this) : prev; piter()&&!hasInvalid ; )
+					{
+						if(piter.pred().isConstant())
+						{	 
+							DBG(color::IPur() << DBG_SEPARATOR << color::IYel() << " - " << *piter)
+ 							removePredicate(piter); //SEE MDM
+							hasInvalid = true;
+						}	
+						else{
+							 prev = piter;
+							 first = false;
+							 piter++;
+						} 
+					}
 	}
-}
+ 
+ }
+
+
+ 

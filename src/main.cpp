@@ -160,7 +160,7 @@ private:
 			// | (opt_v1						? Analysis::IS_V1 : 0)
 			// | (opt_v2						? Analysis::IS_V2 : 0)
 			// | (opt_v3						? Analysis::IS_V3 : 0)
-			| ((opt_v1||opt_v2)				? Analysis::VIRTUALIZE_CFG : 0) // TODO remove
+			| ((opt_v1||opt_v2)				? Analysis::VIRTUALIZE_CFG : 0) // TODO  ?
 			| (!opt_no_initial_data			? Analysis::USE_INITIAL_DATA : 0)
 			| (opt_sp_critical				? Analysis::SP_CRITICAL : 0)
 			| (opt_applymerge				? Analysis::MERGE_AFTER_APPLY : 0)
@@ -263,7 +263,7 @@ void simpleCFGparse(CFG* cfg)
 	{
 		Block *b = todo.pop();
 		DBG(b << " (id: " << b->id() << ")")
-		for(Block::EdgeIter iter(b->outs()); iter; iter++)
+		for(Block::EdgeIter iter(b->outs()); iter(); iter++)
 		{
 			if(! BACK_EDGE(*iter) )
 				todo.push(iter->target());

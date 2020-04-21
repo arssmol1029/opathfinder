@@ -48,11 +48,7 @@ extern bool cfg_follow_calls;
 
 DetailedPath::DetailedPath(CFG* f) : fun(f) { }
 DetailedPath::DetailedPath(BasicBlock* bb) : fun(NULL) { fromContext(bb); }
-// DetailedPath::DetailedPath(const SLList<Edge*>& edge_list) : fun(NULL)
-// {
-// 	for(SLList<Edge*>::Iterator iter(edge_list); iter; iter++)
-// 		this->addLast(*iter);
-// }
+ 
 DetailedPath::DetailedPath(const DetailedPath& dp) : _path(dp._path), fun(dp.fun) { }
 
 /**
@@ -68,10 +64,12 @@ DetailedPath::DetailedPath(const DetailedPath& dp) : _path(dp._path), fun(dp.fun
 void DetailedPath::addLast(Edge* e)
 	{ _path.addLast(FlowInfo(FlowInfo::KIND_EDGE, e)); }
 
-void DetailedPath::addBefore(const SLList<DetailedPath::FlowInfo>::Iterator &pos, const FlowInfo &value)
+ 
+ 
+void DetailedPath::addBefore(  List<DetailedPath::FlowInfo>::PrecIter &pos, const FlowInfo &value)
 	{ _path.addBefore(pos, value); }
 
-void DetailedPath::addBefore(const Iterator &pos, const FlowInfo &value)
+void DetailedPath::addBefore(  PrecIterator &pos, const FlowInfo &value)
 	{ _path.addBefore(pos, value); }
 /**
  * @fn void DetailedPath::removeLast(void);
@@ -85,58 +83,79 @@ void DetailedPath::addBefore(const Iterator &pos, const FlowInfo &value)
  */
 void DetailedPath::optimize()
 {
-	// removeDuplicates(); // useless (why?)
-	removeAntagonists();
-	removeCallsAtEndOfPath();
-}
+	 
+ 	removeAntagonists();//SEE MDM
+	removeCallsAtEndOfPath();//SEE MDM
+ }
 
 void DetailedPath::removeDuplicates()
 {
-	Iterator iter(*this), prev(*this);
+	PrecIterator iter(*this), prev(*this);
 	if(!iter) // make sure the detailed path is not empty
 		return;
-	for(iter++; iter; prev++, iter++)
+	
+	for(iter++; iter(); prev++, iter++)
 	{
 		if(    ((iter->isLoopEntry() && prev->isLoopEntry()) || (iter->isLoopExit() && prev->isLoopExit()))
 			&& (iter->getLoopHeader() == prev->getLoopHeader()))
 		{
-			remove(iter);
-			return removeDuplicates(); // parse again
+			remove(iter);//SEE MDM
+			return removeDuplicates(); // parse again SEE MDM
 		}
 	}
 }
 
 void DetailedPath::removeAntagonists()
 {
-	Iterator iter(*this), prev(*this);
+	PrecIterator iter(*this), prev(*this);
 	if(!iter) // make sure the detailed path is not empty
 		return;
-	for(iter++; iter; prev++, iter++)
+	for(iter++; iter(); prev++, iter++)
 	{
 		if( (iter->isLoopExit() && prev->isLoopEntry() && iter->getLoopHeader() == prev->getLoopHeader())
 		 || (iter->isReturn()	&& prev->isCall()	   && iter->getCaller()		== prev->getCaller()	))
 		{
 			// Be careful, do not call prev before iter, because remove(prev) does NOT update info in iter.
-			remove(iter);
-			remove(prev);
-			return removeAntagonists(); // parse again
+			remove(iter);//SEE MDM
+			remove(prev);//SEE MDM
+			return removeAntagonists(); // parse again SEE MDM
 		}
 	}
 }
 
+ 
+
 void DetailedPath::removeCallsAtEndOfPath()
 {
-	Iterator last_edge_iter(*this);
-	for(Iterator iter(*this); iter; iter++)
+	PrecIterator last_edge_iter(*this);
+	for(PrecIterator iter(*this); iter(); iter++)
 		if(iter->isEdge())
 			last_edge_iter = iter;
 	// last_edge_iter is now at the position of the last edge in the path
 	if(!last_edge_iter)
 		return; // nothing remains, exit
-	for(last_edge_iter++; last_edge_iter; )
-		if(last_edge_iter->isCall())
-			remove(last_edge_iter);
-		else last_edge_iter++;
+		
+	
+	bool hascall = true;
+	PrecIterator prev =last_edge_iter;
+	while(hascall)
+	{  
+		hascall= false;
+		last_edge_iter = prev;
+		for(last_edge_iter++; last_edge_iter()&&!hascall; )
+		{
+			if(last_edge_iter->isCall()){
+				 hascall = true; 
+				//cout << " DetailedPath::removeCallsAtEndOfPath\n;";
+				remove(last_edge_iter);//SEE MDM
+			}
+			else {
+				prev=last_edge_iter;
+				last_edge_iter++;
+			}
+		}
+ 	}
+	 
 }
 
 void DetailedPath::fromContext(Block* b)
@@ -156,13 +175,7 @@ void DetailedPath::fromContext(Block* b)
 	} while(cfg_follow_calls && (b = getCaller(b->cfg(), NULL)) != NULL);
 }
 
-/*
-void DetailedPath::onLoopEntry(Block* loop_header)
-{
-	ASSERT(loop_header->isBasic());
-	FlowInfo fi(FlowInfo::KIND_LOOP_ENTRY, loop_header->toBasic());
-	_path.addLast(fi);
-}*/
+ 
 
 void DetailedPath::onLoopExit(Option<Block*> new_loop_header) // TODO: shouldn't this be old_loop_header?
 {
@@ -190,17 +203,7 @@ void DetailedPath::onReturn(SynthBlock* sb)
 	ASSERT(sb->isCall());
 	
 	_path.addLast(FlowInfo(FlowInfo::KIND_RETURN, sb));
-	/*
-	BasicBlock::InIterator ins(bb);
-	while(otawa::RECURSIVE_LOOP(ins))
-	{
-		ins++;
-		ASSERTP(ins, "Only recursive loop calls have been found pointing to BasicBlock bb.")  // useless check in case of a well-formed CFG
-	}
-	_path.addLast(FlowInfo(FlowInfo::KIND_RETURN, ins->source()));
-	while(ins++)
-		ASSERTP(otawa::RECURSIVE_LOOP(ins), "First BB of function has several incoming non-recursive edges (e.g. it is called several times)");
-	*/
+ 
 }
 
 /**
@@ -212,13 +215,13 @@ void DetailedPath::onReturn(SynthBlock* sb)
 bool DetailedPath::weakEqualsTo(const DetailedPath& dp) const
 {
 	EdgeIterator dp_iter(dp), this_iter(*this);
-	while(dp_iter && this_iter)
+	while(dp_iter() && this_iter())
 	{
 		if(*this_iter != *dp_iter) // compare edge*
 			return false; // not equal
 		dp_iter++, this_iter++;
 	}
-	if(dp_iter || this_iter) // if we are not done parsing one of the two paths
+	if(dp_iter() || this_iter()) // if we are not done parsing one of the two paths
 		return false; // then not equal
 	return true; // all checks passed, equal
 }
@@ -230,6 +233,7 @@ bool DetailedPath::weakEqualsTo(const DetailedPath& dp) const
  */
 void DetailedPath::merge(const elm::Vector<DetailedPath>& paths)
 {
+ 
 	ASSERTP(paths, "merge called with empty paths elm::vector")
 	_path.clear(); // do not take in account current path
 	/* explanation of the algorithm:
@@ -243,79 +247,68 @@ void DetailedPath::merge(const elm::Vector<DetailedPath>& paths)
 		For example, when p=Path#2, p (C#8) does not contain this->_path (C#8, C#24) does not contain p, so we remove C#24 from this->_path
 	*/ 
 	bool first = true;
-	for(elm::Vector<DetailedPath>::Iter paths_iter(paths); paths_iter; paths_iter++)
+	for(elm::Vector<DetailedPath>::Iter paths_iter(paths); paths_iter(); paths_iter++)
 	{
+		
+		 
 		const DetailedPath &p = *paths_iter;
 		if(first) // Path#0: initialize this->_path
 		{
 			first = false;
 			// this->_path initialized with all calls contained in paths[0]
 			 
-			for(DetailedPath::Iterator p_flowinfo_iter(p); p_flowinfo_iter; p_flowinfo_iter++)
-			{
-						 
+			for(DetailedPath::Iterator p_flowinfo_iter(p); p_flowinfo_iter(); p_flowinfo_iter++)
+			{			 
 
 				if(p_flowinfo_iter->isCall() || p_flowinfo_iter->isReturn())
 					this->_path.addLast(*p_flowinfo_iter); // use addLast instead of addFirst to preserve order of calls
 			}
-			removeAntagonists();
+			removeAntagonists();//SEE MDM
 		}
 		else
-		{			 
+		{		
+			bool hasbugpath = true;	 
+			PrecIterator prev(*this);
+ 			bool first = true;
+	 
+			//last_edge_iter = prev;
+			while(hasbugpath){
+				 hasbugpath = false;	 
+					for(DetailedPath::PrecIterator this_iter= first ? DetailedPath::PrecIterator  (*this) :(prev); this_iter()&&!hasbugpath; ) // for each element in this->_path
+					{
 
-			for(DetailedPath::Iterator this_iter(*this); this_iter; ) // for each element in this->_path
-			{
-
-				if(!p.contains(this_iter)) // if it is not in p
-				{
-					#ifdef DBGG // this is due to flowinfo...
-						cout << color::IYel() << "!p.contains(this_iter);" << color::RCol() << io::endl;
-						cout << "\t* p=" << p << io::endl;
-						cout << "\t* this=" << *this << io::endl;
-						cout << "\t* this_iter=" << *this_iter << io::endl;
-						cout << "this->remove(*this_iter);" << io::endl;
-					#endif
-					this->_path.remove(this_iter); // remove it from this->_path
+						if(!p.contains(*this_iter)) // if it is not in p
+						{
+							#ifdef DBGG // this is due to flowinfo...
+								cout << color::IYel() << "!p.contains(this_iter);" << color::RCol() << io::endl;
+								cout << "\t* p=" << p << io::endl;
+								cout << "\t* this=" << *this << io::endl;
+								cout << "\t* this_iter=" << *this_iter << io::endl;
+								cout << "this->remove(*this_iter);" << io::endl;
+							#endif
+							 hasbugpath = true;	 
+							 
+							this->_path.remove(this_iter); // remove it from this->_path SEE MDM
+							//if (first) prev =DetailedPath::PrecIterator  (*this);
+							 
+						}
+						else {
+							first=false;
+							prev = this_iter;
+							this_iter++;
+						}
+					}
 				}
-				else this_iter++;
-			}
 		}
 	}
-		// DBGG(color::IYel() << "result: " << toString())
-/*
-	int merge_count = 0;
-	for(elm::Vector<DetailedPath>::Iterator iter(paths); iter; iter++)
-		cout << color::IRed() << "\tmerge[" << merge_count++ << "]=" << *iter << io::endl;
-	cout << color::RCol();
-	Edge* first_call = NULL;
-	for(Iterator this_iter(paths.first()); this_iter; this_iter++)
-	{
-		if(this_iter->isCall())
-		{
-			first_call = this_iter->getEdge();
-			break;
-		}
-	}
-	if(first_call == NULL)
-		return; // nothing to do
-	else cout << color::ICya() << "is call:" << first_call << color::RCol() << io::endl;
-	int count = 0;
-	for(elm::Vector<DetailedPath>::Iterator paths_iter(paths); paths_iter; paths_iter++)
-	{
-		cout << "DP#" << count++ << ": ";
-		for(DetailedPath::Iterator flowinfo_iter(*paths_iter); flowinfo_iter; flowinfo_iter++)
-		{
-			if(flowinfo_iter->isCall())
-				cout << flowinfo_iter->toString() << ", ";
-		}
-		cout << io::endl;
-	}
-*/
+ 
+	 
+
 }
 
 void DetailedPath::apply(const DetailedPath& path)
 {
-	for(SLList<FlowInfo>::Iterator i(path._path); i; i++)
+	for(List<FlowInfo>::Iter i(path._path); i(); i++)
 		this->_path.addLast(*i);
 }
 
@@ -332,7 +325,7 @@ Edge* DetailedPath::firstEdge() const
 Edge* DetailedPath::lastEdge() const
 {
 	Edge* rtn = NULL;
-	for(EdgeIterator iter(*this); iter; iter++)
+	for(EdgeIterator iter(*this); iter(); iter++)
 		rtn = *iter;
 	ASSERTP(rtn != NULL, "lastEdge() called on DetailedPath empty of edges: " << *this);
 	return rtn;
@@ -346,7 +339,7 @@ Edge* DetailedPath::lastEdge() const
 Option<Block*> DetailedPath::lastBlock() const
 {
 	Option<Block*> rtn = none;
-	for(SLList<FlowInfo>::Iterator iter(_path); iter; iter++)
+	for(List<FlowInfo>::Iter iter(_path); iter(); iter++)
 	{
 		if(iter->isEdgeKind())
 			rtn = some(iter->getEdge()->target());
@@ -361,16 +354,16 @@ Option<Block*> DetailedPath::lastBlock() const
 int DetailedPath::countEdges() const
 {
 	int count = 0;
-	for(SLList<FlowInfo>::Iterator iter(_path); iter; iter++)
+	for(List<FlowInfo>::Iter iter(_path); iter(); iter++)
 		if((*iter).isEdge())
 			count++;
 	return count;
 }
 
-SLList<Edge*> DetailedPath::toOrderedPath() const
+List<Edge*> DetailedPath::toOrderedPath() const
 {
-	SLList<Edge*> rtn;
-	for(EdgeIterator iter(*this); iter; iter++)
+	List<Edge*> rtn;
+	for(EdgeIterator iter(*this); iter(); iter++)
 		rtn.addLast(*iter);
 	return rtn;
 }
@@ -382,7 +375,7 @@ elm::String DetailedPath::toString(bool colored) const
 	{
 		// show the list of flowinfo and edges
 		bool first = true;
-		for(Iterator iter(*this); iter; iter++)
+		for(Iterator iter(*this); iter(); iter++)
 		{
 			if(first) first = false; else
 				str = str.concat(_ << ", ");
@@ -395,7 +388,7 @@ elm::String DetailedPath::toString(bool colored) const
 		bool comma = false;
 		// if(countEdges() > 0)
 		// 	str = _ << color::Dim() << firstEdge()->source()->cfg() << "(" << color::NoDim();
-		for(Iterator iter(*this); iter; iter++)
+		for(Iterator iter(*this); iter(); iter++)
 		{
 			switch(iter->kind())
 			{
@@ -482,16 +475,4 @@ io::Output& DetailedPath::FlowInfo::print(io::Output& out) const
 	return (out << toString());
 }
 
-
-/*void InfeasiblePaths::addDisorderedPath(const Set<Edge*>& infeasible_path, const SLList<Edge*>& full_path, Edge* last_edge)
-{
-	SLList<Edge*> ordered_ip;
-	for(SLList<Edge*>::Iterator full_path_iter(full_path); full_path_iter; full_path_iter++)
-	{
-		if(infeasible_path.contains(*full_path_iter))
-			ordered_ip.addLast(*full_path_iter);
-	}
-	if(infeasible_path.contains(last_edge))
-		ordered_ip.addLast(last_edge);
-	ips.add(ordered_ip);
-}*/
+ 

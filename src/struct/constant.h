@@ -93,7 +93,7 @@ public:
 	inline Constant& operator-=(int val) { return (*this -= Constant(val)); }
 
 	bool operator<(const Constant& c) const;
-	bool operator>(const Constant& c) const; // for elm::Comparator in elm::genstruct::AVLMap
+	bool operator>(const Constant& c) const; // for elm::Comparator in  AVLMap
 
 	inline elm::String toString() const { return _ << *this; } 
 	friend Output& operator<<(Output& out, const Constant& c) { return c.print(out); }
@@ -110,8 +110,11 @@ extern const Constant SP; // SP + 0
 
 class ConstantHash {
 public:
-	static inline elm::t::hash hash(const Constant& c) { return c.hash(); }
-	static inline bool equals(const Constant& c1, const Constant& c2) { return c1 == c2; }
+	typedef Constant *t;
+	 
+    inline bool isEqual(const Constant& k1, const Constant& k2) const {return k1 == k2;  }
+	inline elm::t::hash computeHash(const Constant& k) const { return k.hash();}
+ 
 };
 
 #endif

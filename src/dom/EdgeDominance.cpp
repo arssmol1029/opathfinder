@@ -23,8 +23,7 @@
  * EdgeDominance.cpp
  */
 
-#include <elm/genstruct/SLList.h>
-#include "EdgeDominance.h"
+ #include "EdgeDominance.h"
 #include "../cfg_features.h"
 
 using namespace elm;
@@ -35,7 +34,7 @@ io::Output& operator<<(io::Output& out, otawa::graph::Edge* e) {
 }
 
 // void Order::process(DiGraph *g, Edge* start)
-void Order::process(DiGraph *g, genstruct::SLList<Edge*> S)
+void Order::process(DiGraph *g, List<Edge*> S)
 {
 	/* O ← [] */ // order
 	O.clear();
@@ -53,7 +52,7 @@ void Order::process(DiGraph *g, genstruct::SLList<Edge*> S)
 			D.push(e);
 		/* if ∃ (e, f) ∈ V, f ∉ D then, for each, */
 		bool all_done = true;
-		for(Vertex::EdgeIter f(succ(e)); f; f++)
+		for(Vertex::EdgeIter f(succ(e)); f(); f++)
 			if(! D.contains(*f)) {
 				all_done = false;
 				/* S ← f :: S */
