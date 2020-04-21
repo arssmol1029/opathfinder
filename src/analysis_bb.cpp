@@ -476,6 +476,11 @@ bool Analysis::State::replaceVar(const OperandVar& var, const Operand* expr)
 				 
 				 
 				}
+				else{
+					prev = piter;
+					first = false;
+					piter++;
+				} 
 			}
 			else{
 				 prev = piter;
