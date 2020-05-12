@@ -38,3 +38,10 @@ Alternatively, you can use
     ./make_cvc4
 or
     ./make_z3
+
+===use opathfinder ==
+
+# -3 petit -3a plus gros -3a-maf-cp très gros 
+# on peut aussi jouer avec -m <entier>
+
+pathfinder -3a  adpcm.elf -f  adpcm.ffx  -o true
