@@ -448,7 +448,7 @@ void Analysis::printResults(int exec_time_ms, int real_time_ms) const
 			std::streamsize oldprecision = std::cout.precision();
 			std::cout << std::fixed << std::setprecision(3) << color::IYel().chars() << " (" << real_time_ms/1000.f << "s)" << color::RCol().chars();
 			if(dbg_flags&DBG_DETAILED_STATS)
-				std::cout << color::Yel().chars() << " [" << float(sw.delay())/1000000.f << " of " << exec_time_ms/1000.f << "s]" << color::RCol().chars();
+				elm::cout << color::Yel().chars() << " [" << sw.delay()/1000000 << " of " << exec_time_ms/1000.f << "s]" << color::RCol().chars();
 			std::cout.flags(oldflags);
 			std::cout.precision(oldprecision);
 			std::cout << std::endl;
