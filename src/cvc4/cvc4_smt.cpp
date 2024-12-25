@@ -137,7 +137,7 @@ bool CVC4SMT::checkPredSat()
 		
 		if(!isSat) {
 			if(dbg_&0x1)
-				std::cout << "[[[" << smt.getUnsatCore() << "]]]" << endl;
+				std::cout << "[[[" << smt.getUnsatCore() << "]]]" << std::endl;
 			if(dbg_&0x2)
 				{ char c; cin >> c >> c; }
 			if(dbg_&0x4)

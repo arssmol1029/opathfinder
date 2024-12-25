@@ -444,14 +444,14 @@ void Analysis::printResults(int exec_time_ms, int real_time_ms) const
 			cout << " (" << (real_time_ms>=1000 ? (float(real_time_ms)/float(1000)) : real_time_ms) << (real_time_ms>=1000 ? "s" : "ms") << ")" << color::RCol() << endl;
 		else // not all verbose
 		{
-		    std::ios_base::fmtflags oldflags = std::cout.flags();
-		    std::streamsize oldprecision = std::cout.precision();
+			std::ios_base::fmtflags oldflags = std::cout.flags();
+			std::streamsize oldprecision = std::cout.precision();
 			std::cout << std::fixed << std::setprecision(3) << color::IYel().chars() << " (" << real_time_ms/1000.f << "s)" << color::RCol().chars();
-		    if(dbg_flags&DBG_DETAILED_STATS)
-				std::cout << color::Yel().chars() << " [" << sw.delay()/1000000.f << " of " << exec_time_ms/1000.f << "s]" << color::RCol().chars();
-		    std::cout.flags(oldflags);
-		    std::cout.precision(oldprecision);
-			std::cout << endl;
+			if(dbg_flags&DBG_DETAILED_STATS)
+				std::cout << color::Yel().chars() << " [" << float(sw.delay())/1000000.f << " of " << exec_time_ms/1000.f << "s]" << color::RCol().chars();
+			std::cout.flags(oldflags);
+			std::cout.precision(oldprecision);
+			std::cout << std::endl;
 		}
 	}
 	else
@@ -471,17 +471,17 @@ void Analysis::printResults(int exec_time_ms, int real_time_ms) const
 			}
 			float average_length = (float)sum_path_lengths / (float)ipcount;
 			float norm2 = sqrt((float)squaredsum_path_lengths / (float)ipcount);
-		    std::ios_base::fmtflags oldflags = std::cout.flags();
-		    std::streamsize oldprecision = std::cout.precision();
+			std::ios_base::fmtflags oldflags = std::cout.flags();
+			std::streamsize oldprecision = std::cout.precision();
 			std::cout << std::fixed << std::setprecision(2) << " (Average: " << average_length << ", Norm2: " << norm2
-				<< ", #1edge: " << one_edges << "/" << ipcount << ")" << endl;
+				<< ", #1edge: " << one_edges << "/" << ipcount << ")" << std::endl;
 			std::cout.flags(oldflags);
 			std::cout.precision(oldprecision);
 		}
 #ifdef V1
-		std::cout << "Loops count: " << loops.count() << ", max depth: " << max_loop_depth << endl;
+		std::cout << "Loops count: " << loops.count() << ", max depth: " << max_loop_depth << std::endl;
 #else
-		std::cout << "[use V1 to get loop stats]" << endl;
+		std::cout << "[use V1 to get loop stats]" << std::endl;
 #endif
 	}
 	 
