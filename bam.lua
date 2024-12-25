@@ -69,6 +69,7 @@ settings.link.flags:Add("`" .. otawa_config .." --libs --rpath`") -- -Wl,-rpath 
 if config.solver.value == "cvc4" then
 	settings.cc.flags:Add("-Wno-deprecated")
 	settings.link.flags:Add("-lcvc4")
+	settings.link.flags:Add("-lcln")
 	settings.link.flags:Add("-lgmp") -- libgmp
 	settings.cc.flags:Add("-D SMT_SOLVER_CVC4") -- set C++ macro
 	source = Collect("src/*.cpp", "src/struct/*.cpp", "src/dom/*.cpp", "src/v1/*.cpp", "src/v2/*.cpp", "src/cvc4/*.cpp") -- set sources
