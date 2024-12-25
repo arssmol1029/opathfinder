@@ -21,7 +21,7 @@ config:Add(OptTestExecute("otawa", "otawa-config", "", "Checks for otawa-config 
 config:Add(OptLibrary("cvc4", "cvc4/cvc4.h", "Set the path to CVC4"))
 config:Add(OptLibrary("z3", "z3++.h", "Set to path to z3"))
 config:Add(OptString("solver", "cvc4", "Select an SMT solver"))
-config:Add(OptString("O", "0", "Set optimization level (0/1/2/3)"))
+config:Add(OptString("O", "1", "Set optimization level (0/1/2/3)"))
 config:Add(OptToggle("Wall", 	true, 	"Enable all GCC warnings"))
 config:Add(OptToggle("debug", 	true, 	"Enable OTAWA debugging"))
 config:Add(OptToggle("utf8",	true, 	"Enable UTF-8 pretty printing"))
