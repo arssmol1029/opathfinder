@@ -233,11 +233,8 @@ void Analysis2::I(Block* b, LockPtr<States> s)
 		if(!CFG_S.exists(called_cfg)) // if the called CFG has not been processed yet
 			processCFG(called_cfg, false);
 
-		// merging tops
-		DBGG("Importing " << CFG_VARS(called_cfg)->length() << " tops from " << called_cfg->name() << "...")
-		vm->import((const VarMaker&)**CFG_VARS(called_cfg));
-
-		// working on the paths
+		// State::apply now binds the summary's local tops in the caller.
+		// Do not shift caller ids or share ids across calls to the same CFG.
 		s->onCall(b->toSynth());
 		//m = this->count(), n = ss.count(), new_length = m * n;
 			 

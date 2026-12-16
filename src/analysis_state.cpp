@@ -168,7 +168,7 @@ io::Output& Analysis::State::print(io::Output& out) const
 void Analysis::State::apply(const State& s, VarMaker& vm, bool local_sp, bool clear_path)
 {
 	// DBG("f="<<this->dumpEverything() << ",\ng = " << s.dumpEverything())
-	Compositor cc(*this, local_sp);
+	Compositor cc(*this, local_sp, vm);
 
 	const bool mem_was_reset = s.memid.b != NULL;
 	bool wipe_memory;
