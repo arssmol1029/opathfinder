@@ -31,6 +31,7 @@
 #include "../struct/DAG.h"
 #include "../struct/operand.h"
 #include "analysis_sem2.h"
+#include "right_shift.h"
 
 using namespace otawa::sem;
 
@@ -154,19 +155,29 @@ int Analysis::State::SemanticParser::process(const sem::PathIter& inst)
 			break;
 		case ASR:
 		case SHR:
-			if(lvars.isConst(b))
-			{
-				if(lvars.isConst(a))
-					set(d, dag.cst(getPtr(a)->toConstant() / Constant(1) << lvars(b).toConstant()));
-				else
-					set(d, Arith::div(dag, getPtr(a), dag.cst(Constant(1) << lvars(b).toConstant())));
-			}
-			else
-			{
-				DBG(color::IYel() << "  SHL with unknown factor!")
+		{
+			if(!lvars.isConst(b) || !lvars(b).toConstant().isAbsolute()) {
 				scratch(d);
+				break;
 			}
+			const int32 count = lvars(b).toConstant().val();
+			if(count == 0)
+				set(d, getPtr(a));
+			else if(lvars.isConst(a)) {
+				const Constant value = getPtr(a)->toConstant();
+				std::int32_t result;
+				if(value.isAbsolute() && opathfinder::rightShift32(value.val(), count, op == ASR, result))
+					set(d, dag.cst(Constant(result)));
+				else
+					scratch(d);
+			}
+			else if(count > 0 && count < 31)
+				// Keep the existing symbolic approximation for representable divisors.
+				set(d, Arith::div(dag, getPtr(a), dag.cst(Constant(1) << count)));
+			else
+				scratch(d);
 			break;
+		}
 		case NEG:
 			set(d, Arith::mul(dag, getPtr(b), Constant(-1)));
 			break;
